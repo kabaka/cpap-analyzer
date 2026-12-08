@@ -1,8 +1,8 @@
 # Dependabot keeps this repository's dependencies current.
 #
 # How updates arrive:
-# - Version updates run weekly. Minor and patch updates are grouped, so a
-#   normal week brings at most one npm PR and one GitHub Actions PR.
+# - Version updates run weekly. Minor and patch updates are grouped per
+#   ecosystem, so a normal week brings at most one PR per ecosystem.
 # - Each major version arrives as its own PR, so a major that needs real work
 #   never holds back the routine updates behind it.
 # - Security updates are grouped separately and skip the cooldown.
@@ -46,11 +46,13 @@ updates:
       timezone: Etc/UTC
     cooldown:
       default-days: 7
-      semver-major-days: 14
     commit-message:
       prefix: ci
     groups:
       actions-minor-and-patch:
         applies-to: version-updates
         update-types: [minor, patch]
+        patterns: ['*']
+      actions-security:
+        applies-to: security-updates
         patterns: ['*']
