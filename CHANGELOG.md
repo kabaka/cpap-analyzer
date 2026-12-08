@@ -7,14 +7,9 @@ and this project uses [Calendar Versioning](https://calver.org/) with the format
 
 ## [Unreleased]
 
-### Fixed
-
-- **URL state (date range, session selection, Event Explorer filters and session scope) could rarely be lost after navigating.** A background sync that debounces store state into the URL could, in a narrow timing window, overwrite query parameters set by a navigation that had just landed — for example, opening a signal-viewer deep link with a specific time range, or scoping the Event Explorer to a session from Session Detail, could occasionally revert to the prior URL state. Fixed by having that sync always read the true current URL instead of a cached snapshot.
-- **The “Finish setup in Settings” link from the AI Insights drawer could open Settings on the General tab instead of AI Insights.** The same background URL sync stripped the `#ai-insights` fragment while the Settings view was still loading. The sync now preserves the current path and fragment when it updates the query string.
-
 ### Security
 
-- Upgraded `react-router-dom` / `react-router` from 6.30.4 to 7.18.7, which resolves the high-severity advisories affecting `react-router` 6.0.0–7.17.0. See ADR 0033.
+- Upgraded `react-router-dom` / `react-router` from 6.30.4 to 7.18.7, resolving the high-severity advisories affecting `react-router` 6.0.0–7.17.0. No change in navigation behaviour. See ADR 0033.
 
 ## [2026.07.4] — 2026-07-09
 
