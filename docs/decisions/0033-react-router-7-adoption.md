@@ -11,9 +11,9 @@ transitive dependency) from 6.30.4 to 7.0.0. The initial 7.0.0 pin fell
 inside a version range affected by multiple high-severity advisories (XSS via
 open redirect, SSR XSS in `ScrollRestoration`, DoS via unbounded path
 expansion, among others), which failed CI's Security Audit gate. The fix was
-to move further forward to 7.18.2, the latest 7.x release outside the
-vulnerable `6.0.0`–`7.17.0` range — `npm audit --audit-level=high` now
-reports zero vulnerabilities against the router package.
+to move further forward to 7.18.7, the latest 7.x release at adoption time
+and outside the vulnerable `6.0.0`–`7.17.0` range — `npm audit` reports no
+advisories against `react-router` / `react-router-dom`.
 
 This is a major-version bump, not a mechanical patch. React Router 7 folds in
 what was the Remix router and changes a default that this codebase depended
@@ -50,8 +50,8 @@ Alternatives considered:
   transitive dependency chain unpatched, failing our own CI Security Audit
   gate and violating the project's zero-known-high-severity-vuln bar.
 - **Pin to an intermediate 7.x version.** Not viable — every 7.x release
-  prior to 7.18.0 falls inside the disclosed vulnerable range; 7.18.2 is the
-  first patched release in the 7.x line as of this writing.
+  prior to 7.18.0 falls inside the disclosed vulnerable range; 7.18.7 is the
+  latest patched release in the 7.x line as of this writing.
 - **Migrate off react-router entirely.** Out of scope — no defect in the
   library itself motivates a replacement, only a version-range vulnerability
   and an upstream default change; a full migration is a disproportionate
@@ -60,7 +60,7 @@ Alternatives considered:
 
 ## Decision
 
-Adopt `react-router-dom` 7.18.2 (and its `react-router` peer) as the
+Adopt `react-router-dom` 7.18.7 (and its `react-router` peer) as the
 project's router. This resolves the outstanding high-severity CVEs affecting
 `react-router` 6.0.0–7.17.0 and keeps the app on a maintained, patched major
 version rather than pinning back to an EOL-track 6.x line.
@@ -74,7 +74,7 @@ rule (below) so the rest of the codebase is written to be correct under it.
 ### Positive
 
 - Closes the high-severity `react-router` CVE range (`6.0.0`–`7.17.0`); `npm
-audit --audit-level=high` is clean.
+audit` reports no advisories against the router packages.
 - Stays on a maintained major version instead of an increasingly outdated
   6.x line, and picks up remix-router's improvements (data APIs, lazy route
   modules) for future use.
@@ -92,10 +92,15 @@ audit --audit-level=high` is clean.
   schedules a deferred read/merge/write against "the current URL" — **must
   not** trust a closed-over or memoized router-state snapshot captured at an
   earlier point in time. It must re-read live state at the point of use
-  (e.g. `window.location`, or a functional updater form like
-  `setSearchParams(prev => ...)` that receives the freshest value rather
-  than closing over a render-time variable), or otherwise be written so it
-  is safe under an arbitrarily delayed transition. The bug found in
+  (e.g. `window.location`, or
+  `src/utils/liveRouterLocation.ts`, which tracks the data router's live
+  pathname/search/hash synchronously via `router.subscribe()` — note that
+  `setSearchParams(prev => ...)`'s `prev` is itself only the last
+  React-committed location), or otherwise be written so it is safe under an
+  arbitrarily delayed transition. Writes must also preserve the parts of the
+  URL they do not own: `setSearchParams` drops the hash, which broke the
+  `/settings#ai-insights` deep link until the sync switched to
+  `navigate({ pathname, search, hash })` built from the live location. The bug found in
   `src/hooks/useURLState.ts`'s debounced sync (closing over
   `useSearchParams()`'s render-time value, silently clobbering params
   changed by a navigation that landed inside the debounce window) is the
