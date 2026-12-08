@@ -1,6 +1,6 @@
 /**
- * Tracks the app's data router's LIVE `location.search`, synchronously and
- * independent of React's render/commit timing.
+ * Tracks the app's data router's LIVE location (`pathname`, `search` and
+ * `hash`), synchronously and independent of React's render/commit timing.
  *
  * ## Why this exists
  *
@@ -25,11 +25,28 @@
  * functional update, which is *also* just the last React-committed
  * location under the hood) can be stale relative to the real address bar.
  *
+ * The same staleness applies to the PATH and HASH, not just the query
+ * string: `setSearchParams()` navigates to a bare `"?…"`, which resolves
+ * against the last React-committed pathname and carries no hash at all. A
+ * debounced write that fires while a `navigate('/settings#ai-insights')`
+ * transition is still pending (e.g. while the lazy Settings chunk loads)
+ * would therefore strip `#ai-insights` — or, worse, replace the URL with
+ * the previous route's path — before the destination ever mounts and reads
+ * it.
+ *
  * `router.subscribe()` fires synchronously the instant the router's
  * internal state changes — i.e. right after the URL itself changes — before
- * the transitioned React re-render is even scheduled. Tracking
- * `location.search` through it gives such code a way to read the TRUE
- * current URL.
+ * the transitioned React re-render is even scheduled. Tracking the location
+ * through it gives such code a way to read the TRUE current URL.
+ *
+ * ## Basename
+ *
+ * A data router's own `state.location.pathname` is the FULL browser path,
+ * basename included (e.g. `/cpap-analyzer/settings` in production builds),
+ * whereas `useLocation()` and `navigate()` work in basename-relative paths
+ * (`/settings`; `navigate` re-prepends the basename itself). The pathname
+ * exposed here is basename-STRIPPED — using the router's `basename` — so it
+ * can be handed straight to `navigate()` without doubling the prefix.
  *
  * ## Decoupling
  *
@@ -44,44 +61,82 @@
  *
  * In contexts where no router has registered — notably unit tests that
  * mount a hook under a plain `<MemoryRouter>` rather than the app's data
- * router — `getLiveSearch()` returns `null`. Callers MUST treat `null` as
- * "no live source available, fall back to your prior behavior" rather than
- * as an empty query string.
+ * router — `getLiveLocation()` returns `null`. Callers MUST treat `null` as "no live source available, fall back to your prior
+ * behavior" rather than as an empty location / query string.
  */
+
+/** The location fields this module reads from the router. */
+export interface LiveRouterLocationState {
+  pathname: string;
+  search: string;
+  hash: string;
+}
 
 /** Minimal shape of the piece of the data router this module depends on. */
 export interface LiveLocationSource {
-  subscribe(fn: (state: { location: { search: string } }) => void): () => void;
-  state: { location: { search: string } };
+  subscribe(fn: (state: { location: LiveRouterLocationState }) => void): () => void;
+  state: { location: LiveRouterLocationState };
+  /** The router's basename (`createBrowserRouter`'s `basename`); `/` if absent. */
+  basename?: string;
 }
 
-let currentSearch: string | null = null;
+/**
+ * A snapshot of the live location. `pathname` is basename-relative (the
+ * same form `useLocation()` reports and `navigate()` accepts).
+ */
+export type LiveLocation = Readonly<LiveRouterLocationState>;
+
+let currentLocation: LiveLocation | null = null;
 let unsubscribe: (() => void) | null = null;
 
 /**
+ * Strips `basename` from a full router pathname, mirroring react-router's
+ * own (case-insensitive) `stripBasename`. Returns the input unchanged when
+ * it is not under the basename (react-router would render nothing for such
+ * a URL anyway, so there is no better answer).
+ */
+export function stripBasename(pathname: string, basename: string | undefined): string {
+  if (!basename || basename === '/') return pathname;
+  if (!pathname.toLowerCase().startsWith(basename.toLowerCase())) return pathname;
+  const startIndex = basename.endsWith('/') ? basename.length - 1 : basename.length;
+  const nextChar = pathname.charAt(startIndex);
+  if (nextChar && nextChar !== '/') return pathname;
+  return pathname.slice(startIndex) || '/';
+}
+
+function snapshot(location: LiveRouterLocationState, basename: string | undefined): LiveLocation {
+  return {
+    pathname: stripBasename(location.pathname, basename),
+    search: location.search,
+    hash: location.hash,
+  };
+}
+
+/**
  * Registers the app's singleton data router as the source of truth for the
- * live `location.search`. Call once, right after `createBrowserRouter(...)`.
- * Calling again (e.g. hot-reload) replaces the previous registration.
+ * live location. Call once, right after `createBrowserRouter(...)`. Calling
+ * again (e.g. hot-reload) replaces the previous registration.
  */
 export function registerLiveRouter(router: LiveLocationSource): void {
   unsubscribe?.();
-  currentSearch = router.state.location.search;
+  currentLocation = snapshot(router.state.location, router.basename);
   unsubscribe = router.subscribe((state) => {
-    currentSearch = state.location.search;
+    currentLocation = snapshot(state.location, router.basename);
   });
 }
 
 /**
- * Returns the live `location.search` string (e.g. `"?start=2025-01-01"`),
- * or `null` if no router has registered via {@link registerLiveRouter}.
+ * Returns the live location (basename-relative `pathname`, `search`,
+ * `hash`), or `null` if no router has registered via
+ * {@link registerLiveRouter}.
  */
-export function getLiveSearch(): string | null {
-  return currentSearch;
+export function getLiveLocation(): LiveLocation | null {
+  return currentLocation;
 }
 
 /** Test-only: clears registration state between tests. */
 export function __resetLiveRouterForTests(): void {
   unsubscribe?.();
   unsubscribe = null;
-  currentSearch = null;
+  currentLocation = null;
 }

@@ -256,7 +256,7 @@ export const router = createBrowserRouter(
   { basename },
 );
 
-// Track the router's live `location.search` synchronously, independent of
+// Track the router's live location (pathname/search/hash) synchronously, independent of
 // React Router 7's startTransition-wrapped re-render. See
 // `src/utils/liveRouterLocation.ts` for why this is necessary — in short,
 // `useURLStateSync` (mounted once in `RootLayout`) needs the TRUE current

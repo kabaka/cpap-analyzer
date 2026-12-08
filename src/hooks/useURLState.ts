@@ -1,8 +1,8 @@
 import { useEffect, useRef, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAppStore } from '@/stores/useAppStore';
 import { formatDate, parseLocalDate } from '@/utils/formatDate';
-import { getLiveSearch } from '@/utils/liveRouterLocation';
+import { getLiveLocation } from '@/utils/liveRouterLocation';
 
 /**
  * Bidirectional sync between the Zustand app store and URL search params.
@@ -21,6 +21,7 @@ import { getLiveSearch } from '@/utils/liveRouterLocation';
  */
 export function useURLStateSync(): void {
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const isHydrating = useRef(true);
 
   const setDateRange = useAppStore((s) => s.setDateRange);
@@ -67,39 +68,53 @@ export function useURLStateSync(): void {
       // `?tab=cross-source`, Event Explorer filters) survive this write. We
       // only own start/end/session — set/overwrite those, delete them when
       // their store value is empty, and leave every other key untouched.
-      //
-      // IMPORTANT: `prev` (and the closed-over `searchParams` it's derived
-      // from) reflects the last React-COMMITTED location, not necessarily
-      // the real current URL — react-router 7's `RouterProvider` wraps the
-      // state update behind `useLocation()`/`useSearchParams()` in
-      // `React.startTransition`, so a `navigate()` that just changed the
-      // real address bar (and thus the router's own internal state) may not
-      // have flushed to a React re-render yet by the time this debounce
-      // fires (up to ~300ms later). Merging onto a stale `prev` in that
-      // window would clobber the just-navigated URL's query string. Prefer
-      // `getLiveSearch()`, which is updated synchronously by the router
-      // itself (see `src/utils/liveRouterLocation.ts`) and is therefore
-      // never behind a pending transition. It's `null` only when no router
-      // has registered (e.g. hooks under a bare `<MemoryRouter>` in unit
-      // tests) — in that case `prev` is the correct/only available base.
-      setSearchParams(
-        (prev) => {
-          const liveSearch = getLiveSearch();
-          const next = new URLSearchParams(liveSearch ?? prev);
-          next.set('start', formatDate(dateRange.start));
-          next.set('end', formatDate(dateRange.end));
-          if (selectedSessionId) {
-            next.set('session', selectedSessionId);
-          } else {
-            next.delete('session');
-          }
-          return next;
-        },
-        { replace: true },
-      );
+      const applyOwnedParams = (base: URLSearchParams): URLSearchParams => {
+        const next = new URLSearchParams(base);
+        next.set('start', formatDate(dateRange.start));
+        next.set('end', formatDate(dateRange.end));
+        if (selectedSessionId) {
+          next.set('session', selectedSessionId);
+        } else {
+          next.delete('session');
+        }
+        return next;
+      };
+
+      // IMPORTANT: `useLocation()`/`useSearchParams()` (and the `prev` a
+      // `setSearchParams(prev => …)` updater receives) reflect the last
+      // React-COMMITTED location, not necessarily the real current URL —
+      // react-router 7's `RouterProvider` wraps the state update behind them
+      // in `React.startTransition`, so a `navigate()` that just changed the
+      // real address bar may not have flushed to a React re-render yet when
+      // this debounce fires (a lazy route's chunk load can hold it pending
+      // for a while). `setSearchParams` would also navigate to a bare
+      // `"?…"`, resolved against that stale committed pathname and with NO
+      // hash — so a write landing while e.g. `/settings#ai-insights` is
+      // pending would drop the hash (breaking the deep link) or even revert
+      // the path. Instead, read the router's live location (kept current
+      // synchronously by the router itself; see
+      // `src/utils/liveRouterLocation.ts`) and navigate to exactly that
+      // pathname + hash with the merged query. `live.pathname` is
+      // basename-relative, and `navigate()` re-applies the basename.
+      const live = getLiveLocation();
+      if (live) {
+        const next = applyOwnedParams(new URLSearchParams(live.search));
+        // Nothing we own changed relative to the real URL — skip a
+        // pointless history replace.
+        if (next.toString() !== new URLSearchParams(live.search).toString()) {
+          void navigate(
+            { pathname: live.pathname, search: `?${next.toString()}`, hash: live.hash },
+            { replace: true },
+          );
+        }
+      } else {
+        // No router registered (e.g. hooks under a bare `<MemoryRouter>` in
+        // unit tests): the committed `prev` is the only available base.
+        setSearchParams((prev) => applyOwnedParams(prev), { replace: true });
+      }
       timerRef.current = null;
     }, 300);
-  }, [setSearchParams]);
+  }, [navigate, setSearchParams]);
 
   const dateRangeStart = useAppStore((s) => s.dateRange.start);
   const dateRangeEnd = useAppStore((s) => s.dateRange.end);

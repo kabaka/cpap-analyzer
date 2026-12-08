@@ -18,8 +18,15 @@ import {
  */
 function makeWrapper(initialEntry: string) {
   let currentSearch = '';
+  let currentPathname = '';
+  let currentHash = '';
+  let currentKey = '';
   function LocationProbe() {
-    currentSearch = useLocation().search;
+    const location = useLocation();
+    currentSearch = location.search;
+    currentPathname = location.pathname;
+    currentHash = location.hash;
+    currentKey = location.key;
     return null;
   }
   function Wrapper({ children }: { children: ReactNode }) {
@@ -30,7 +37,14 @@ function makeWrapper(initialEntry: string) {
       </MemoryRouter>
     );
   }
-  return { Wrapper, getSearch: () => currentSearch };
+  return {
+    Wrapper,
+    getSearch: () => currentSearch,
+    getPathname: () => currentPathname,
+    getHash: () => currentHash,
+    /** Changes on every navigation (including `replace`). */
+    getKey: () => currentKey,
+  };
 }
 
 function setStoreRange(start: Date, end: Date) {
@@ -46,11 +60,20 @@ function setStoreRange(start: Date, end: Date) {
  * any React re-render — i.e. exactly what a real data router does when
  * `navigate()` changes the address bar ahead of a deferred
  * `startTransition` re-render.
+ *
+ * Accepts either a bare search (`"?a=1"`, pathname defaults to `/`) or a
+ * full path (`"/settings?a=1#x"`).
  */
-function createFakeRouter(initialSearch: string) {
-  let listener: ((state: { location: { search: string } }) => void) | null = null;
+function toLocation(path: string) {
+  const url = new URL(path.startsWith('?') ? `/${path}` : path, 'http://localhost');
+  return { pathname: url.pathname, search: url.search, hash: url.hash };
+}
+
+function createFakeRouter(initialPath: string, basename?: string) {
+  let listener: Parameters<LiveLocationSource['subscribe']>[0] | null = null;
   const router: LiveLocationSource = {
-    state: { location: { search: initialSearch } },
+    state: { location: toLocation(initialPath) },
+    basename,
     subscribe(fn) {
       listener = fn;
       return () => {
@@ -60,8 +83,8 @@ function createFakeRouter(initialSearch: string) {
   };
   return {
     router,
-    navigateLiveTo(search: string) {
-      router.state = { location: { search } };
+    navigateLiveTo(path: string) {
+      router.state = { location: toLocation(path) };
       listener?.(router.state);
     },
   };
@@ -379,6 +402,85 @@ describe('useURLStateSync', () => {
       expect(search.get('start')).toBe('2025-08-01');
       expect(search.get('end')).toBe('2025-08-10');
       expect(search.get('tab')).toBe('cross-source');
+    });
+  });
+
+  describe('live pathname/hash preservation (react-router 7 deep-link regression)', () => {
+    /**
+     * `setSearchParams()` navigates to a bare `"?…"`, which resolves against
+     * the React-committed pathname and carries no hash. When the debounced
+     * write lands while a navigation such as `/settings#ai-insights` is
+     * still a pending transition (e.g. a lazy route chunk loading), that
+     * dropped the hash before Settings mounted — breaking the deep link.
+     * The write must instead target the router's LIVE pathname + hash.
+     */
+
+    it('preserves the live hash across a sync', () => {
+      const initial = '/settings?start=2025-05-05&end=2025-05-15#ai-insights';
+      const { router: fakeRouter } = createFakeRouter(initial);
+      registerLiveRouter(fakeRouter);
+
+      const { Wrapper, getSearch, getPathname, getHash } = makeWrapper(initial);
+      renderHook(() => useURLStateSync(), { wrapper: Wrapper });
+
+      setStoreRange(new Date(2025, 7, 1), new Date(2025, 7, 10));
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
+
+      const search = new URLSearchParams(getSearch());
+      expect(search.get('start')).toBe('2025-08-01');
+      expect(search.get('end')).toBe('2025-08-10');
+      expect(getPathname()).toBe('/settings');
+      expect(getHash()).toBe('#ai-insights');
+    });
+
+    it('writes to the LIVE pathname + hash, not the stale React-committed location', () => {
+      const initial = '/?start=2025-05-05&end=2025-05-15';
+      const { router: fakeRouter, navigateLiveTo } = createFakeRouter(initial);
+      registerLiveRouter(fakeRouter);
+
+      // React (the MemoryRouter) still believes we're on `/`.
+      const { Wrapper, getSearch, getPathname, getHash } = makeWrapper(initial);
+      renderHook(() => useURLStateSync(), { wrapper: Wrapper });
+
+      setStoreRange(new Date(2025, 7, 1), new Date(2025, 7, 10));
+      // The user clicked "Finish setup in Settings": the router (and real
+      // URL) moved, but the transitioned React re-render hasn't committed.
+      navigateLiveTo('/settings#ai-insights');
+
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
+
+      const search = new URLSearchParams(getSearch());
+      expect(getPathname()).toBe('/settings');
+      expect(getHash()).toBe('#ai-insights');
+      expect(search.get('start')).toBe('2025-08-01');
+      expect(search.get('end')).toBe('2025-08-10');
+    });
+
+    it('does not navigate when the merged search already equals the live search', () => {
+      const initial = '/settings?start=2025-08-01&end=2025-08-10#ai-insights';
+      const { router: fakeRouter } = createFakeRouter(initial);
+      registerLiveRouter(fakeRouter);
+
+      const { Wrapper, getKey, getSearch, getHash } = makeWrapper(initial);
+      renderHook(() => useURLStateSync(), { wrapper: Wrapper });
+      // Hydration set the store from the URL; a post-mount store change to
+      // a DIFFERENT range then back schedules the debounce with a final
+      // value identical to the live URL.
+      setStoreRange(new Date(2025, 7, 2), new Date(2025, 7, 10));
+      setStoreRange(new Date(2025, 7, 1), new Date(2025, 7, 10));
+      const keyBefore = getKey();
+
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
+
+      expect(getKey()).toBe(keyBefore);
+      expect(getSearch()).toBe('?start=2025-08-01&end=2025-08-10');
+      expect(getHash()).toBe('#ai-insights');
     });
   });
 });
