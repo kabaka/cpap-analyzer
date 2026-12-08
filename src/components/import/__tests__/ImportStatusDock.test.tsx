@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, cleanup, fireEvent, within } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent, within, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 import { ImportStatusDock } from '../ImportStatusDock';
@@ -187,5 +187,33 @@ describe('ImportStatusDock', () => {
     renderDock('/data/import');
     fireEvent.click(screen.getByRole('button', { name: /dismiss cpap import/i }));
     expect(dismissSpy).toHaveBeenCalledWith('job-done3');
+  });
+
+  it('never turns a stale Cancel control into Dismiss when the job settles', () => {
+    // Regression: Cancel and Dismiss used to share ONE <button> node that only
+    // swapped its label/handler on settle, so a click aimed at Cancel in that
+    // instant dismissed the finished job. They must be distinct DOM nodes.
+    const dismissSpy = vi.spyOn(importController, 'dismiss').mockImplementation(() => undefined);
+    seedJob(runningJob());
+    renderDock('/dashboard');
+    const cancelButton = screen.getByRole('button', { name: /cancel cpap import/i });
+
+    act(() => {
+      seedJob(
+        jobProgress({
+          jobId: 'job-run',
+          status: 'complete',
+          stages: [stage({ id: 'scan', state: 'done' })],
+        }),
+        { kind: 'cpap', record: {} as never },
+      );
+    });
+
+    const dismissButton = screen.getByRole('button', { name: /dismiss cpap import/i });
+    expect(dismissButton).not.toBe(cancelButton);
+    expect(cancelButton).not.toBeInTheDocument();
+    // A late click on the stale Cancel node is inert.
+    fireEvent.click(cancelButton);
+    expect(dismissSpy).not.toHaveBeenCalled();
   });
 });
