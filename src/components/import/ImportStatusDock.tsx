@@ -335,15 +335,8 @@ export function ImportStatusDock(): JSX.Element | null {
                   />
                 </button>
 
-                {/*
-                 * Distinct `key`s so Cancel and Dismiss are DIFFERENT DOM nodes.
-                 * Without them React reuses one <button> and only swaps its label
-                 * and handler when the job settles, so a click aimed at Cancel in
-                 * that instant silently dismissed the finished job instead.
-                 */}
                 {running ? (
                   <button
-                    key="cancel"
                     type="button"
                     className={styles.pillCancel}
                     aria-label={`Cancel ${label}`}
@@ -353,7 +346,6 @@ export function ImportStatusDock(): JSX.Element | null {
                   </button>
                 ) : (
                   <button
-                    key="dismiss"
                     type="button"
                     className={styles.pillCancel}
                     aria-label={`Dismiss ${label}`}

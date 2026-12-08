@@ -242,33 +242,52 @@ test.describe('Import redesign — persistent background import', () => {
     // script loads, so the job is provably `running` for the whole window.
     const workerHeld = await holdEdfParserWorker(page);
 
-    await page.goto('/data/import');
-    await startImport(page);
-    await workerHeld.requested;
+    try {
+      await page.goto('/data/import');
+      await startImport(page);
+      await Promise.race([
+        workerHeld.requested,
+        new Promise<never>((_, reject) =>
+          setTimeout(
+            () =>
+              reject(
+                new Error(
+                  'EDF parser worker was never requested — route pattern or interception failed',
+                ),
+              ),
+            15_000,
+          ),
+        ),
+      ]);
 
-    const pillCancel = page.getByRole('button', { name: 'Cancel CPAP import' });
-    await expect(pillCancel).toBeVisible({ timeout: 10_000 });
+      const pillCancel = page.getByRole('button', { name: 'Cancel CPAP import' });
+      await expect(pillCancel).toBeVisible({ timeout: 10_000 });
 
-    // Requesting cancel opens a CONFIRMATION dialog (not an immediate cancel).
-    await pillCancel.click();
-    const dialog = page.getByRole('dialog', { name: 'Cancel import?' });
-    await expect(dialog).toBeVisible();
-    await expect(
-      dialog.getByText('The import will stop. Data already saved is kept; the rest is discarded.'),
-    ).toBeVisible();
+      // Requesting cancel opens a CONFIRMATION dialog (not an immediate cancel).
+      await pillCancel.click();
+      const dialog = page.getByRole('dialog', { name: 'Cancel import?' });
+      await expect(dialog).toBeVisible();
+      await expect(
+        dialog.getByText(
+          'The import will stop. Data already saved is kept; the rest is discarded.',
+        ),
+      ).toBeVisible();
 
-    // The dialog offers both a destructive confirm and a non-destructive keep.
-    await expect(dialog.getByRole('button', { name: 'Cancel import' })).toBeVisible();
-    const keep = dialog.getByRole('button', { name: 'Keep importing' });
-    await expect(keep).toBeVisible();
+      // The dialog offers both a destructive confirm and a non-destructive keep.
+      await expect(dialog.getByRole('button', { name: 'Cancel import' })).toBeVisible();
+      const keep = dialog.getByRole('button', { name: 'Keep importing' });
+      await expect(keep).toBeVisible();
 
-    // Choosing "Keep importing" dismisses the dialog WITHOUT cancelling.
-    await keep.click();
-    await expect(dialog).toHaveCount(0);
+      // Choosing "Keep importing" dismisses the dialog WITHOUT cancelling.
+      await keep.click();
+      await expect(dialog).toHaveCount(0);
+    } finally {
+      // Always release the held worker so a failure never leaves it parked.
+      workerHeld.release();
+    }
 
-    // Release the held worker: the SAME job resumes and settles to a
-    // non-cancelled terminal summary, proving "Keep importing" kept it.
-    workerHeld.release();
+    // The SAME job resumes and settles to a non-cancelled terminal summary,
+    // proving "Keep importing" kept it.
     await expect(
       page
         .locator('#main-content h2')

@@ -36,7 +36,7 @@
    * cancel control sideways under the pointer, so a click aimed at Cancel could
    * land on the pill body (expand) instead. The label ellipsizes to fit.
    */
-  width: min(300px, calc(100vw - 2 * var(--space-4)));
+  width: min(380px, calc(100vw - 2 * var(--space-4)));
 }
 
 .pill:hover {

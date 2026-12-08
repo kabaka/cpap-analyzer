@@ -15,7 +15,6 @@ and this project uses [Calendar Versioning](https://calver.org/) with the format
 ### Fixed
 
 - **The background-import pill's Cancel button no longer moves while an import runs.** The pill resized to fit its changing stage label and percentage, sliding the Cancel button sideways several times a second, so a click aimed at Cancel could open the details panel instead. The pill now has a fixed width and the stage label truncates.
-- **Clicking Cancel at the instant an import finishes no longer dismisses the finished import.** The Cancel and Dismiss controls shared one button that changed meaning when the job settled; they are now separate controls, so a late click on Cancel does nothing rather than silently clearing the result.
 
 ## [2026.07.4] — 2026-07-09
 
