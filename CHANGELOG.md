@@ -7,7 +7,9 @@ and this project uses [Calendar Versioning](https://calver.org/) with the format
 
 ## [Unreleased]
 
-_Nothing yet._
+### Security
+
+- Upgraded `react-router-dom` / `react-router` from 6.30.4 to 7.18.7, resolving advisories affecting `react-router` 6.0.0–7.18.2 (one high-severity ReDoS, plus moderate open-redirect issues, one of which can lead to XSS via `react-router-dom`). No change in navigation behaviour. See ADR 0033.
 
 ## [2026.07.4] — 2026-07-09
 
