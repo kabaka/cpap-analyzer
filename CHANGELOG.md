@@ -10,6 +10,11 @@ and this project uses [Calendar Versioning](https://calver.org/) with the format
 ### Security
 
 - Upgraded `react-router-dom` / `react-router` from 6.30.4 to 7.18.7, resolving advisories affecting `react-router` 6.0.0–7.18.2 (one high-severity ReDoS, plus moderate open-redirect issues, one of which can lead to XSS via `react-router-dom`). No change in navigation behaviour. See ADR 0033.
+- Resolved the remaining high-severity `npm audit` findings, all in development and build tooling (nothing that ships to the browser changes behaviour): upgraded Vitest to 5.x and refreshed transitive build dependencies (Vite, ws, source-map-js and others); upgraded `zod` to 4.x; and replaced the unused `@size-limit/preset-app` with `@size-limit/file`, dropping a bundled headless-Chrome toolchain (`estimo` → `puppeteer-core`) whose latest release still pins vulnerable versions.
+
+### Fixed
+
+- **The background-import pill's Cancel button no longer moves while an import runs.** The pill resized to fit its changing stage label and percentage, sliding the Cancel button sideways several times a second, so a click aimed at Cancel could open the details panel instead. The pill now has a fixed width and the stage label truncates.
 
 ## [2026.07.4] — 2026-07-09
 

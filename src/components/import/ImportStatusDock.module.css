@@ -29,7 +29,14 @@
   cursor: pointer;
   font-family: var(--font-family-mono);
   color: var(--color-text-primary);
-  max-width: min(380px, calc(100vw - 2 * var(--space-4)));
+  /*
+   * FIXED width, not content-sized. The stage label ("Scanning files…" →
+   * "Storing sessions…" → …) and the percentage change many times a second
+   * during an import; a content-sized pill resized on every change and slid the
+   * cancel control sideways under the pointer, so a click aimed at Cancel could
+   * land on the pill body (expand) instead. The label ellipsizes to fit.
+   */
+  width: min(380px, calc(100vw - 2 * var(--space-4)));
 }
 
 .pill:hover {

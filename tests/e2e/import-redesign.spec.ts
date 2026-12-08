@@ -91,6 +91,29 @@ async function startImport(page: Page): Promise<void> {
   await page.locator(FILE_INPUT).setInputFiles(fixtureFilePaths());
 }
 
+/**
+ * Park the EDF parser worker's module-script request until `release()` is
+ * called, holding a CPAP import in its running state without sleeps. The
+ * import pipeline cannot parse until that worker loads, so while held the job
+ * stays `running` and the dock's running-state controls stay mounted.
+ * `requested` resolves once the app has actually asked for the worker, i.e. the
+ * job is past start-up and is now blocked on it.
+ */
+async function holdEdfParserWorker(
+  page: Page,
+): Promise<{ requested: Promise<void>; release: () => void }> {
+  let release!: () => void;
+  const released = new Promise<void>((resolve) => (release = resolve));
+  let markRequested!: () => void;
+  const requested = new Promise<void>((resolve) => (markRequested = resolve));
+  await page.route('**/edfParser.worker.ts*', async (route) => {
+    markRequested();
+    await released;
+    await route.continue();
+  });
+  return { requested, release };
+}
+
 /** The persistent dock pill (collapsed), addressed by its accessible name. */
 function dockPill(page: Page) {
   return page.getByRole('button', { name: /CPAP import:.*open details/i });
@@ -210,36 +233,66 @@ test.describe('Import redesign — persistent background import', () => {
   });
 
   test('dock cancel is confirmed via a dialog; "Keep importing" dismisses it', async ({ page }) => {
-    await page.goto('/data/import');
-    await startImport(page);
+    // The dock's cancel control exists only WHILE the job runs, and the 5-file
+    // synthetic import settles in a few hundred ms on a fast runner. Racing it
+    // made this test fail on Firefox CI: the click landed after the job had
+    // finished. Instead, HOLD the job in flight deterministically: park the
+    // EDF parser worker's script request until the confirmation contract has
+    // been exercised, then release it. Parsing cannot start until the worker
+    // script loads, so the job is provably `running` for the whole window.
+    const workerHeld = await holdEdfParserWorker(page);
 
-    // The dock pill's cancel affordance is the CONFIRMED one, and it is present
-    // only WHILE the job runs. The pill appears the instant the job is active,
-    // so we poll briefly for the running-state cancel control immediately after
-    // start (before the fast synthetic import settles) rather than navigating
-    // first — empirically this captures the running window reliably.
-    const pillCancel = page.getByRole('button', { name: 'Cancel CPAP import' });
-    await expect(pillCancel).toBeVisible({ timeout: 10_000 });
+    try {
+      await page.goto('/data/import');
+      await startImport(page);
+      await Promise.race([
+        workerHeld.requested,
+        new Promise<never>((_, reject) =>
+          setTimeout(
+            () =>
+              reject(
+                new Error(
+                  'EDF parser worker was never requested — route pattern or interception failed',
+                ),
+              ),
+            15_000,
+          ),
+        ),
+      ]);
 
-    // Requesting cancel opens a CONFIRMATION dialog (not an immediate cancel).
-    await pillCancel.click();
-    const dialog = page.getByRole('dialog', { name: 'Cancel import?' });
-    await expect(dialog).toBeVisible();
+      const pillCancel = page.getByRole('button', { name: 'Cancel CPAP import' });
+      await expect(pillCancel).toBeVisible({ timeout: 10_000 });
+
+      // Requesting cancel opens a CONFIRMATION dialog (not an immediate cancel).
+      await pillCancel.click();
+      const dialog = page.getByRole('dialog', { name: 'Cancel import?' });
+      await expect(dialog).toBeVisible();
+      await expect(
+        dialog.getByText(
+          'The import will stop. Data already saved is kept; the rest is discarded.',
+        ),
+      ).toBeVisible();
+
+      // The dialog offers both a destructive confirm and a non-destructive keep.
+      await expect(dialog.getByRole('button', { name: 'Cancel import' })).toBeVisible();
+      const keep = dialog.getByRole('button', { name: 'Keep importing' });
+      await expect(keep).toBeVisible();
+
+      // Choosing "Keep importing" dismisses the dialog WITHOUT cancelling.
+      await keep.click();
+      await expect(dialog).toHaveCount(0);
+    } finally {
+      // Always release the held worker so a failure never leaves it parked.
+      workerHeld.release();
+    }
+
+    // The SAME job resumes and settles to a non-cancelled terminal summary,
+    // proving "Keep importing" kept it.
     await expect(
-      dialog.getByText('The import will stop. Data already saved is kept; the rest is discarded.'),
-    ).toBeVisible();
-
-    // The dialog offers both a destructive confirm and a non-destructive keep.
-    await expect(dialog.getByRole('button', { name: 'Cancel import' })).toBeVisible();
-    const keep = dialog.getByRole('button', { name: 'Keep importing' });
-    await expect(keep).toBeVisible();
-
-    // Choosing "Keep importing" dismisses the dialog WITHOUT cancelling.
-    // (Asserting that a confirmed cancel actually lands a `cancelled` terminal
-    // state is racy with the ~3 s synthetic import — see header note 3 — so the
-    // *confirmation* contract is what we lock here.)
-    await keep.click();
-    await expect(dialog).toHaveCount(0);
+      page
+        .locator('#main-content h2')
+        .filter({ hasText: /^Import (complete|finished with issues|cancelled)$/ }),
+    ).toHaveText(/^Import (complete|finished with issues)$/, { timeout: 30_000 });
   });
 
   test('completion raises a toast when finishing on another route (accessible)', async ({
