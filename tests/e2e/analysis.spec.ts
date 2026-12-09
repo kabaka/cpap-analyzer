@@ -219,7 +219,10 @@ test.describe('Explore Routes — Navigation', () => {
 
   test('legacy /analysis/pressure redirects to /explore/pressure', async ({ page }) => {
     await page.goto('/analysis/pressure');
-    await expect(page).toHaveURL(/\/explore\/pressure$/);
+    // The global `useURLStateSync` hook appends the app-owned `start`/`end`
+    // params ~300 ms after mount; React 19 can reveal the lazy route after that
+    // write, so allow a query string (same pattern as the sessions specs).
+    await expect(page).toHaveURL(/\/explore\/pressure(\?.*)?$/);
     await expect(page.getByRole('heading', { name: /pressure optimization/i })).toBeVisible();
   });
 });
