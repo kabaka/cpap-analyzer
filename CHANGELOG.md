@@ -7,6 +7,10 @@ and this project uses [Calendar Versioning](https://calver.org/) with the format
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [2026.12.1] — 2026-12-09
+
 ### Security
 
 - Upgraded KaTeX from 0.16 to 0.19.1, resolving a low-severity advisory (GHSA-238p-pmpm-9mq7: existing prototype pollution can bypass KaTeX's `trust` restrictions). Equation rendering options are unchanged.
