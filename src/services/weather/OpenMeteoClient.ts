@@ -158,12 +158,7 @@ export function sanitizeTimezone(timezone: string): string {
  *                   {@link MAX_WEATHER_RESPONSE_BYTES}; the body was NOT parsed.
  */
 export type WeatherFetchErrorReason =
-  | 'offline'
-  | 'rate-limited'
-  | 'http'
-  | 'timeout'
-  | 'parse'
-  | 'too-large';
+  'offline' | 'rate-limited' | 'http' | 'timeout' | 'parse' | 'too-large';
 
 /** A typed, discriminated error for every weather network failure mode. */
 export class WeatherFetchError extends Error {

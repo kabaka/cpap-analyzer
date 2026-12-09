@@ -192,7 +192,12 @@ describe('CompactSignalViewer', () => {
     h.manifest = FULL_MANIFEST;
     rlog.frames.length = 0;
     lastLocation = '';
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(makeFakeContext());
+    // View the prototype through its 2D `getContext` overload so the spy is typed
+    // for the 2D context the viewer requests (spyOn otherwise picks the last
+    // declared overload, which @webgpu/types makes the 'webgpu' one).
+    const canvasProto: { getContext(contextId: '2d'): CanvasRenderingContext2D | null } =
+      HTMLCanvasElement.prototype;
+    vi.spyOn(canvasProto, 'getContext').mockReturnValue(makeFakeContext());
   });
 
   it('renders a loading state then the ready card with channel chips', async () => {

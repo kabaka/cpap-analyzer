@@ -2,32 +2,30 @@ import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { lazy, type ReactElement } from 'react';
 import RootLayout from '@/components/layouts/RootLayout';
 import { SuspenseWrapper } from '@/components/SuspenseWrapper';
+import {
+  Dashboard,
+  SessionList,
+  SessionDetail,
+  SignalViewer,
+  SessionComparison,
+  Trends,
+  ExploreHub,
+  Correlations,
+  EventExplorer,
+  PressureOptimization,
+  Breathing,
+  Configurations,
+  Reports,
+  DataManagement,
+  ImportWizard,
+  Settings,
+  HelpHome,
+  HelpArticle,
+  KeyboardShortcutsPage,
+} from '@/lazyViews';
 
 // Remove trailing slash for React Router's basename format
 const basename = import.meta.env.BASE_URL.replace(/\/+$/, '') || '/';
-
-// Lazy-loaded views
-const Dashboard = lazy(() => import('@/views/Dashboard/Dashboard'));
-const SessionList = lazy(() => import('@/views/Sessions/SessionList'));
-const SessionDetail = lazy(() => import('@/views/Sessions/SessionDetail'));
-// Keyed wrapper around SignalViewer — forces a remount per `:sessionId` so
-// per-session state does not leak between sessions. See KeyedSignalViewer.
-const SignalViewer = lazy(() => import('@/views/Sessions/KeyedSignalViewer'));
-const SessionComparison = lazy(() => import('@/views/Sessions/SessionComparison'));
-const Trends = lazy(() => import('@/views/Trends/Trends'));
-const ExploreHub = lazy(() => import('@/views/Explore/ExploreHub'));
-const Correlations = lazy(() => import('@/views/Explore/Correlations'));
-const EventExplorer = lazy(() => import('@/views/Explore/EventExplorer/EventExplorer'));
-const PressureOptimization = lazy(() => import('@/views/Explore/PressureOptimization'));
-const Breathing = lazy(() => import('@/views/Explore/Breathing/Breathing'));
-const Configurations = lazy(() => import('@/views/Explore/Configurations/Configurations'));
-const Reports = lazy(() => import('@/views/Reports/Reports'));
-const DataManagement = lazy(() => import('@/views/DataManagement/DataManagement'));
-const ImportWizard = lazy(() => import('@/views/DataManagement/ImportWizard'));
-const Settings = lazy(() => import('@/views/Settings/Settings'));
-const HelpHome = lazy(() => import('@/views/Help/HelpHome'));
-const HelpArticle = lazy(() => import('@/views/Help/HelpArticle'));
-const KeyboardShortcutsPage = lazy(() => import('@/views/Help/KeyboardShortcutsPage'));
 
 // DEV/TEST-ONLY route list, spread into the route tree only in development. The
 // `lazy(() => import(...))` for the WebGL fidelity-gate harness (ADR 0019, Stage

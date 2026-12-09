@@ -16,7 +16,7 @@ import {
   Tooltip,
   XAxis,
   YAxis,
-  type TooltipProps,
+  type TooltipContentProps,
 } from 'recharts';
 import { paletteColor, useChartColors, type ChartColors } from '../useChartColors';
 import tooltipStyles from './ThemedScatterPlot.module.css';
@@ -105,7 +105,7 @@ function categoryMap(
 
 // ── Custom Tooltip ───────────────────────────────────────────────
 
-function ScatterTooltipContent({ active, payload }: TooltipProps<number, string>) {
+function ScatterTooltipContent({ active, payload }: TooltipContentProps) {
   if (!active || !payload || payload.length === 0) return null;
   const point = payload[0]?.payload as ScatterDataPoint | undefined;
   if (!point) return null;
@@ -156,7 +156,10 @@ const ThemedScatterPlot = React.memo(function ThemedScatterPlot({
 
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <ComposedChart margin={{ top: 8, right: 16, bottom: 32, left: 16 }}>
+      <ComposedChart
+        accessibilityLayer={false}
+        margin={{ top: 8, right: 16, bottom: 32, left: 16 }}
+      >
         <CartesianGrid strokeDasharray="3 3" stroke={colors.grid} />
         <XAxis
           dataKey="x"
@@ -183,7 +186,7 @@ const ThemedScatterPlot = React.memo(function ThemedScatterPlot({
           }
         />
         <Tooltip
-          content={<ScatterTooltipContent />}
+          content={ScatterTooltipContent}
           contentStyle={{
             backgroundColor: colors.tooltipBg,
             border: `1px solid ${colors.tooltipBorder}`,

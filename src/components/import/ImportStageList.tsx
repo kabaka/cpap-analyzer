@@ -19,7 +19,7 @@
  * @module components/import/ImportStageList
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type JSX } from 'react';
 
 import { Icon, ProgressBar } from '@/components/ui';
 import type { ImportJobProgress, StageProgress, SubItemProgress } from '@/services/import/types';

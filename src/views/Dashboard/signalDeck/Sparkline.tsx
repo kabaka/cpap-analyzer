@@ -20,7 +20,7 @@
  * @module views/Dashboard/signalDeck/Sparkline
  */
 
-import { useId } from 'react';
+import { useId, type JSX } from 'react';
 
 export interface SparklineProps {
   /** Series to plot, oldest → newest. `null` entries are gaps (not zeros). */

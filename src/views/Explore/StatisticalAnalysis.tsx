@@ -579,7 +579,7 @@ export function StatisticalAnalysis() {
   const handleTabKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
       const lastIndex = TABS.length - 1;
-      let nextIndex: number | null = null;
+      let nextIndex: number;
 
       switch (event.key) {
         case 'ArrowRight':

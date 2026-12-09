@@ -24,7 +24,7 @@
  * @module components/ui/SegmentedControl
  */
 
-import { useCallback, useId, useRef } from 'react';
+import { useCallback, useId, useRef, type JSX } from 'react';
 import styles from './SegmentedControl.module.css';
 
 /** A single selectable segment. */

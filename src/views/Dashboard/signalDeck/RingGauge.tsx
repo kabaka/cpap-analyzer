@@ -85,3 +85,4 @@ export function RingGauge({
 }
 
 export default RingGauge;
+import type { JSX } from 'react';

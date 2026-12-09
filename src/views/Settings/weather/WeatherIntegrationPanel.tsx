@@ -19,7 +19,7 @@
  * @module views/Settings/weather/WeatherIntegrationPanel
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from 'react';
 import { Button, Dialog, Input, SegmentedControl, Switch } from '@/components/ui';
 import { useAppStore } from '@/stores/useAppStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';

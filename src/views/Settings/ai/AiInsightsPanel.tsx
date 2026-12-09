@@ -24,7 +24,7 @@
  * @module views/Settings/ai/AiInsightsPanel
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type JSX } from 'react';
 import { Button, Input, Select, Switch } from '@/components/ui';
 import { MedicalDisclaimer } from '@/components/ai';
 import { ModelDownloadProgress } from '@/components/insights/ModelDownloadProgress';

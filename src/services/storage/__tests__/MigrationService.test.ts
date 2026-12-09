@@ -25,13 +25,11 @@ function makeMigration(version: number, overrides: Partial<Migration> = {}): Mig
     dependencies: [],
     up: vi.fn(async () => {}),
     down: vi.fn(async () => {}),
-    verify: vi.fn(
-      async (): Promise<MigrationVerificationResult> => ({
-        success: true,
-        errors: [],
-        warnings: [],
-      }),
-    ),
+    verify: vi.fn(async (): Promise<MigrationVerificationResult> => ({
+      success: true,
+      errors: [],
+      warnings: [],
+    })),
     ...overrides,
   };
 }
@@ -188,13 +186,11 @@ describe('MigrationService', () => {
 
     it('should attempt rollback on verification failure', async () => {
       const badVerify = makeMigration(1, {
-        verify: vi.fn(
-          async (): Promise<MigrationVerificationResult> => ({
-            success: false,
-            errors: ['Store missing'],
-            warnings: [],
-          }),
-        ),
+        verify: vi.fn(async (): Promise<MigrationVerificationResult> => ({
+          success: false,
+          errors: ['Store missing'],
+          warnings: [],
+        })),
       });
       service.register(badVerify);
       const raw = (idb as unknown as { db: IDBDatabase }).db;

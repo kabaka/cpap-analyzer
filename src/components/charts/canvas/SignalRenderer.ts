@@ -149,12 +149,7 @@ export interface SignalChannel {
  * - `crosshatch-outline` — crosshatch plus a 1px solid outline around the band.
  */
 export type RibbonPattern =
-  | 'solid'
-  | 'hatch-sparse'
-  | 'hatch-med'
-  | 'hatch-dense'
-  | 'crosshatch'
-  | 'crosshatch-outline';
+  'solid' | 'hatch-sparse' | 'hatch-med' | 'hatch-dense' | 'crosshatch' | 'crosshatch-outline';
 
 /**
  * A categorical band definition for ribbon (hypnogram) lanes, ordered top→bottom.
@@ -2204,7 +2199,7 @@ export class SignalRenderer {
     if (cached !== undefined) {
       return cached || fallback;
     }
-    let raw = '';
+    let raw: string;
     try {
       const style = this.cachedStyle ?? getComputedStyle(this.canvas);
       raw = style.getPropertyValue(varName).trim();

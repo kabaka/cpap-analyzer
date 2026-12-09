@@ -30,11 +30,7 @@ export type FitbitDailyType =
 
 /** Fitbit time-series data types stored in integration_timeseries. */
 export type FitbitTimeseriesType =
-  | 'spo2_intraday'
-  | 'hrv_detail'
-  | 'sleep_stages'
-  | 'snoring_segments'
-  | 'heart_rate_intraday';
+  'spo2_intraday' | 'hrv_detail' | 'sleep_stages' | 'snoring_segments' | 'heart_rate_intraday';
 
 /** Combined discriminator for all Fitbit data types. */
 export type FitbitDataType = FitbitDailyType | FitbitTimeseriesType;

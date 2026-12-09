@@ -14,6 +14,7 @@
  * @module views/Dashboard/signalDeck/AhiCalendarPanel
  */
 
+import type { JSX } from 'react';
 import { CalendarHeatmap } from '@/components/charts';
 import { CALENDAR_METRIC_CONFIG } from '@/views/Sessions/calendarBands';
 import type { NightlyAggregate } from '@/types';

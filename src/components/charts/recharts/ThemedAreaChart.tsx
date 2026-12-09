@@ -61,7 +61,11 @@ const ThemedAreaChart = React.memo(function ThemedAreaChart({
 
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <AreaChart data={data} margin={{ top: 8, right: 16, bottom: 24, left: 16 }}>
+      <AreaChart
+        accessibilityLayer={false}
+        data={data}
+        margin={{ top: 8, right: 16, bottom: 24, left: 16 }}
+      >
         <defs>
           {areas.map((area, i) => {
             const fill = area.color ?? paletteColor(colors, i);

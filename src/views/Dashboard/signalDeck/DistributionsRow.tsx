@@ -5,6 +5,7 @@
  * @module views/Dashboard/signalDeck/DistributionsRow
  */
 
+import type { JSX } from 'react';
 import type { NightlyAggregate } from '@/types';
 
 import AhiHistogramPanel from './AhiHistogramPanel';

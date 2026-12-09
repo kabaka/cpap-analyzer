@@ -12,6 +12,7 @@
  * @module views/Dashboard/signalDeck/LeakSpreadPanel
  */
 
+import type { JSX } from 'react';
 import { useChartColors } from '@/components/charts/useChartColors';
 import { LEAK_NOTICE_LPM } from '@/analysis/uncertainty/constants';
 import type { NightlyAggregate } from '@/types';

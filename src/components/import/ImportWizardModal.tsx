@@ -22,7 +22,7 @@
  * @module components/import/ImportWizardModal
  */
 
-import { Suspense, lazy, useCallback, useEffect, useId, useRef } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useId, useRef, type JSX } from 'react';
 
 import { useAppStore } from '@/stores/useAppStore';
 

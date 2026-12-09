@@ -79,6 +79,7 @@ const ThemedBarChart = React.memo(function ThemedBarChart({
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart
+        accessibilityLayer={false}
         data={data}
         layout={isHorizontal ? 'vertical' : 'horizontal'}
         margin={{ top: 8, right: 16, bottom: 32, left: 16 }}

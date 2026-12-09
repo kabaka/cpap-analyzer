@@ -13,6 +13,7 @@
  * @module views/DataManagement/ImportWizard
  */
 
+import type { JSX } from 'react';
 import { ImportWizardContent } from '@/components/import/ImportWizardContent';
 import styles from './ImportWizard.module.css';
 

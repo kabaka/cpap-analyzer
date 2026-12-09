@@ -502,13 +502,11 @@ export class GoogleHealthImportService {
       recordsImported: totalImported,
       recordsSkipped: totalSkipped,
       recordsErrored: errors.length,
-      errors: errors.map(
-        (e): StorageImportError => ({
-          fileName: e.fileName,
-          error: e.error,
-          timestamp: new Date().toISOString(),
-        }),
-      ),
+      errors: errors.map((e): StorageImportError => ({
+        fileName: e.fileName,
+        error: e.error,
+        timestamp: new Date().toISOString(),
+      })),
       durationSeconds: Math.round(((Date.now() - startTime) / 1000) * 100) / 100,
       fileHashes,
     };

@@ -12,6 +12,7 @@
  * @module views/Explore/Configurations/ConfoundingCaveat
  */
 
+import type { JSX } from 'react';
 import styles from './ConfoundingCaveat.module.css';
 
 export const CONFOUNDING_CAVEAT_TEXT =

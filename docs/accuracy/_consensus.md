@@ -112,17 +112,17 @@ Thresholds (conventions, documented): rare-class split needs **≥20 total and
 
 Presentation-layer only (`formatMetric`); never round stored values.
 
-| Metric                          | Resolution                                                                                |
+| Metric | Resolution |
 | ------------------------------- | ----------------------------------------------------------------------------------------- | --------- |
-| AHI / sub-indices / RDI / ODI   | 1 decimal /h                                                                              |
-| Pressure (all stats)            | 1 decimal cmH₂O (rationale: ISO 80601-2-70, **not** the unverified 0.2 resolution figure) |
-| Leak median/P95/max             | integer L/min                                                                             |
-| Tidal volume                    | integer mL                                                                                |
-| Minute ventilation              | 1 decimal L/min                                                                           |
-| Respiratory rate, SpO₂ mean/min | integer                                                                                   |
-| **T90**                         | **integer minutes** (stats correction; was 1 dp)                                          |
-| Usage                           | 1 decimal h · Compliance                                                                  | integer % |
-| Event counts                    | exact integer                                                                             |
+| AHI / sub-indices / RDI / ODI | 1 decimal /h |
+| Pressure (all stats) | 1 decimal cmH₂O (rationale: ISO 80601-2-70, **not** the unverified 0.2 resolution figure) |
+| Leak median/P95/max | integer L/min |
+| Tidal volume | integer mL |
+| Minute ventilation | 1 decimal L/min |
+| Respiratory rate, SpO₂ mean/min | integer |
+| **T90** | **integer minutes** (stats correction; was 1 dp) |
+| Usage | 1 decimal h · Compliance | integer % |
+| Event counts | exact integer |
 
 Fix the real offenders: `ReportService.ts:1072`, `export.worker.ts:124-125`,
 `PressureOptimization.tsx:304` (AHI at 2–3 dp). Correlation coefficients (r)

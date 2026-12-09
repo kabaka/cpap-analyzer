@@ -8,7 +8,7 @@
  * @module components/domain/Breathing/TecsaClassBadge
  */
 
-import type { CSSProperties } from 'react';
+import type { CSSProperties, JSX } from 'react';
 
 import { tecsaPresentation } from '@/analysis/breathing';
 import type { TecsaClass } from '@/analysis/breathing';

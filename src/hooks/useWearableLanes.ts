@@ -66,11 +66,7 @@ import { useWearableOffsets, offsetForDate } from '@/hooks/useWearableOffsets';
  * timeseries types without a numeric lane representation.)
  */
 export type WearableIntradayType =
-  | 'heart_rate_intraday'
-  | 'spo2_intraday'
-  | 'hrv_detail'
-  | 'sleep_stages'
-  | 'snoring_segments';
+  'heart_rate_intraday' | 'spo2_intraday' | 'hrv_detail' | 'sleep_stages' | 'snoring_segments';
 
 /** A single normalised sample on a wearable lane. */
 export interface WearableSample {

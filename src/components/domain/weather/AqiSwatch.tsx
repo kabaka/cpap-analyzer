@@ -15,7 +15,7 @@
  * @module components/domain/weather/AqiSwatch
  */
 
-import { useId } from 'react';
+import { useId, type JSX } from 'react';
 import { resolveAqi, type AqiPattern, type AqiScale } from '@/analysis/weather';
 import styles from './AqiSwatch.module.css';
 

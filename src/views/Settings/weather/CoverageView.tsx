@@ -19,6 +19,7 @@
  * @module views/Settings/weather/CoverageView
  */
 
+import type { JSX } from 'react';
 import { Button } from '@/components/ui';
 import styles from './WeatherIntegrationPanel.module.css';
 

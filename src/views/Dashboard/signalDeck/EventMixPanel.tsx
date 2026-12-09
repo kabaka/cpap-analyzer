@@ -9,6 +9,7 @@
  * @module views/Dashboard/signalDeck/EventMixPanel
  */
 
+import type { JSX } from 'react';
 import { useChartColors } from '@/components/charts/useChartColors';
 import type { NightlyAggregate } from '@/types';
 

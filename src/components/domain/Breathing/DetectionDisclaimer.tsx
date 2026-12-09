@@ -10,6 +10,7 @@
  * @module components/domain/Breathing/DetectionDisclaimer
  */
 
+import type { JSX } from 'react';
 import styles from './DetectionDisclaimer.module.css';
 
 export interface DetectionDisclaimerProps {

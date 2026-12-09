@@ -127,12 +127,13 @@ poissonRateCI(count: number, hours: number, conf?: number): RateCI
 - `method` is `'exact'` always for the value; expose a separate `poissonRateCINormal` for the fast/teaching path: `(count ± z√count)/hours`, lower clamped to 0.
 
 **Reference vectors (verified here against scipy `chi2.ppf`; 95%):**
-| count | hours | point /h | exact lower /h | exact upper /h |
-|---|---|---|---|---|
-| 5 | 1.0 | 5.0 | **1.6235** | **11.6683** |
-| 30 | 6.0 | 5.0 | **3.3735** | **7.1378** |
-| 40 | 6.0 | 6.6667 | **4.2932** | **9.0781** _(=28.5766/6, 54.4686/6)_ |
-| 0 | 6.0 | 0.0 | **0.0** | **0.6148** _(=3.6889/6; two-sided 97.5% χ² upper for N=0 = 3.6889 counts)_ |
+
+| count | hours | point /h | exact lower /h | exact upper /h                                                             |
+| ----- | ----- | -------- | -------------- | -------------------------------------------------------------------------- |
+| 5     | 1.0   | 5.0      | **1.6235**     | **11.6683**                                                                |
+| 30    | 6.0   | 5.0      | **3.3735**     | **7.1378**                                                                 |
+| 40    | 6.0   | 6.6667   | **4.2932**     | **9.0781** _(=28.5766/6, 54.4686/6)_                                       |
+| 0     | 6.0   | 0.0      | **0.0**        | **0.6148** _(=3.6889/6; two-sided 97.5% χ² upper for N=0 = 3.6889 counts)_ |
 
 Normal-approx check: count=30, hours=6 → **[3.211, 6.789]** /h.
 Count integer-count CI (no ÷T): N=5 → [1.6235, 11.6683]; N=30 → [20.2409, 42.8269]; N=40 → [28.5766, 54.4686].

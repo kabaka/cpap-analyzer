@@ -105,8 +105,4 @@ export interface ExportPlugin extends PluginMetadata {
 
 /** Discriminated union of all plugin types. */
 export type Plugin =
-  | MachinePlugin
-  | AnalysisPlugin
-  | VisualizationPlugin
-  | IntegrationPlugin
-  | ExportPlugin;
+  MachinePlugin | AnalysisPlugin | VisualizationPlugin | IntegrationPlugin | ExportPlugin;

@@ -7,7 +7,14 @@ and this project uses [Calendar Versioning](https://calver.org/) with the format
 
 ## [Unreleased]
 
-_Nothing yet._
+### Security
+
+- Upgraded KaTeX from 0.16 to 0.19.1, resolving a low-severity advisory (GHSA-238p-pmpm-9mq7: existing prototype pollution can bypass KaTeX's `trust` restrictions). Equation rendering options are unchanged.
+- Resolved the moderate `glob` / `minimatch` advisories in build tooling (GHSA-c6wh-w8c3-cv3g, GHSA-3g3m-2fjr-6pw4, GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4) by overriding `workbox-build`'s `glob` dependency to 14.0.9; the latest `workbox-build` (7.4.1) still requires the vulnerable `glob` 11. Nothing that ships to the browser is affected. `npm audit` now reports no vulnerabilities.
+
+### Changed
+
+- Upgraded React and React DOM to 19, Recharts to 3, ESLint to 10, and other dependencies to their current releases. Charts keep their previous keyboard behaviour: Recharts 3's new default keyboard-navigation layer is turned off so no new tab stops appear.
 
 ## [2026.12.0] — 2026-12-09
 

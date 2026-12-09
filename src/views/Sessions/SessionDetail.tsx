@@ -24,7 +24,7 @@
  * @module views/Sessions/SessionDetail
  */
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, type JSX } from 'react';
 import { Link, Outlet, useMatch, useNavigate, useParams } from 'react-router-dom';
 
 import { Badge, Button, Skeleton } from '@/components/ui';

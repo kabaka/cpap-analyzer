@@ -10,6 +10,7 @@
  * @module views/Dashboard/signalDeck/AlertCards
  */
 
+import type { JSX } from 'react';
 import type { Insight, InsightSeverity } from '../insights';
 import styles from './AlertCards.module.css';
 

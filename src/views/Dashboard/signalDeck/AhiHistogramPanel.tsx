@@ -10,6 +10,7 @@
  * @module views/Dashboard/signalDeck/AhiHistogramPanel
  */
 
+import type { JSX } from 'react';
 import { useChartColors } from '@/components/charts/useChartColors';
 import type { NightlyAggregate } from '@/types';
 

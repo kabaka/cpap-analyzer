@@ -33,12 +33,7 @@ export type AqiScale = 'us' | 'european';
  * swatch maps each onto an SVG hatch density.
  */
 export type AqiPattern =
-  | 'solid'
-  | 'hatch-sparse'
-  | 'hatch-med'
-  | 'hatch-dense'
-  | 'crosshatch'
-  | 'crosshatch-outline';
+  'solid' | 'hatch-sparse' | 'hatch-med' | 'hatch-dense' | 'crosshatch' | 'crosshatch-outline';
 
 /** Visual descriptor for one AQI rank (1–6). */
 export interface AqiRampEntry {

@@ -13,7 +13,7 @@
  * @module views/Dashboard/signalDeck/SessionLog
  */
 
-import { useMemo } from 'react';
+import { useMemo, type JSX } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { classifyAhiSeverity } from '@/analysis/clinical';

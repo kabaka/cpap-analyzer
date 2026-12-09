@@ -13,6 +13,7 @@
  * @module views/Dashboard/signalDeck/SmallMultiples
  */
 
+import type { JSX } from 'react';
 import { useChartColors } from '@/components/charts/useChartColors';
 import { classifyAhiSeverity } from '@/analysis/clinical';
 import type { SummaryStats } from '@/hooks/useSummaryStats';
