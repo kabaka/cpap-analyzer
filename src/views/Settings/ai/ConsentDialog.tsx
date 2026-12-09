@@ -21,7 +21,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { Button, Dialog } from '@/components/ui';
 // Reuse the weather panel's consent styles verbatim (visual spec §4).
 import weatherStyles from '../weather/WeatherIntegrationPanel.module.css';

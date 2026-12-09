@@ -54,12 +54,7 @@ export type UsAqiCategoryLabel =
 
 /** European AQI category words. */
 export type EuropeanAqiCategoryLabel =
-  | 'Good'
-  | 'Fair'
-  | 'Moderate'
-  | 'Poor'
-  | 'Very Poor'
-  | 'Extremely Poor';
+  'Good' | 'Fair' | 'Moderate' | 'Poor' | 'Very Poor' | 'Extremely Poor';
 
 /**
  * Result of categorising an AQI value.

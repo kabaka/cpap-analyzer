@@ -28,7 +28,7 @@
  * @module components/insights/ModelDownloadProgress
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type JSX } from 'react';
 
 import { Button, ProgressBar } from '@/components/ui';
 

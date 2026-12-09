@@ -89,7 +89,7 @@ export function SessionsTable({ sessions, aggregates = [], limit = 10 }: Session
 
   const sortedSessions = useMemo(() => {
     const sorted = [...sessions].sort((a, b) => {
-      let cmp = 0;
+      let cmp: number;
       switch (sortField) {
         case 'date':
           cmp = a.date.localeCompare(b.date);

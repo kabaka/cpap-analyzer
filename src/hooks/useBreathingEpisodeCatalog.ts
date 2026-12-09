@@ -53,12 +53,7 @@ import { toDeviceEventFlags } from './useBreathingEpisodes';
 
 /** The catalog run's lifecycle phase (UX spec §3.0 state machine). */
 export type CatalogPhase =
-  | 'idle'
-  | 'reading-cache'
-  | 'computing'
-  | 'complete'
-  | 'cancelled'
-  | 'error';
+  'idle' | 'reading-cache' | 'computing' | 'complete' | 'cancelled' | 'error';
 
 /** One catalog row — an episode joined to the night it came from. */
 export interface CatalogEpisode {

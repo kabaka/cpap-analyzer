@@ -18,7 +18,7 @@
  * @module views/Settings/weather/SyncSheet
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from 'react';
 import { Button, Dialog } from '@/components/ui';
 import { getDB } from '@/services/storage/getDB';
 import {

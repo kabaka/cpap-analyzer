@@ -12,8 +12,7 @@ interface HelpPanelProps {
 }
 
 type SearchResult =
-  | { type: 'article'; item: HelpArticle }
-  | { type: 'glossary'; item: GlossaryEntry };
+  { type: 'article'; item: HelpArticle } | { type: 'glossary'; item: GlossaryEntry };
 
 /**
  * Slide-out help drawer with topic tree and search.

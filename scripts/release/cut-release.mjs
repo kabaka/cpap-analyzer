@@ -78,7 +78,7 @@ function main() {
   // the local git tags so a local dry-run is self-contained.
   let version = typeof args.version === 'string' ? args.version : '';
   if (!version) {
-    let tags = [];
+    let tags;
     try {
       tags = execFileSync('git', ['tag', '--list'], { encoding: 'utf8' })
         .split('\n')

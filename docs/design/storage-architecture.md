@@ -41,12 +41,13 @@ This document specifies the complete client-side storage architecture for the CP
 - **Storage (Float32)**: ~6 MB per night
 
 **Long-Term Storage**:
-| Timeframe | Signal Data | Metadata | Total |
-|-----------|-------------|----------|-------|
-| 1 month | ~180 MB | ~50 KB | ~180 MB |
-| 1 year | ~2.2 GB | ~600 KB | ~2.2 GB |
-| 5 years | ~11 GB | ~3 MB | ~11 GB |
-| 10 years | ~22 GB | ~6 MB | ~22 GB |
+
+| Timeframe | Signal Data | Metadata | Total   |
+| --------- | ----------- | -------- | ------- |
+| 1 month   | ~180 MB     | ~50 KB   | ~180 MB |
+| 1 year    | ~2.2 GB     | ~600 KB  | ~2.2 GB |
+| 5 years   | ~11 GB      | ~3 MB    | ~11 GB  |
+| 10 years  | ~22 GB      | ~6 MB    | ~22 GB  |
 
 **Browser Quota**: Modern browsers typically allow ~60% of available disk space for OPFS. On a 256 GB device, this permits ~150 GB — sufficient for decades of data.
 
@@ -3418,21 +3419,11 @@ async function deleteDateRange(dateRange: DateRange): Promise<void> {
     "machineModel": "AirSense 10 AutoSet",
     "dateRange": { "start": "2025-01-01", "end": "2025-12-31" }
   },
-  "sessions": [
-    /* Session objects */
-  ],
-  "nightlyAggregates": [
-    /* NightlyAggregate objects */
-  ],
-  "events": [
-    /* Event objects */
-  ],
-  "integrationData": [
-    /* IntegrationData objects */
-  ],
-  "signalData": [
-    /* Optional: inline or external references */
-  ]
+  "sessions": [/* Session objects */],
+  "nightlyAggregates": [/* NightlyAggregate objects */],
+  "events": [/* Event objects */],
+  "integrationData": [/* IntegrationData objects */],
+  "signalData": [/* Optional: inline or external references */]
 }
 ```
 

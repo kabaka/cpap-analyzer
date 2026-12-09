@@ -19,7 +19,7 @@
  */
 
 import { useCallback, useId, useRef } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { JSX, KeyboardEvent } from 'react';
 import type { LLMBackendId } from '@/types/settings';
 import { CLOUD_BACKENDS, LOCAL_BACKENDS } from './backends';
 import type { BackendOption } from './backends';

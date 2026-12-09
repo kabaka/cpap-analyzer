@@ -110,9 +110,14 @@ export async function geocode(
   } catch (err) {
     clearTimeout(timer);
     if (err instanceof DOMException && err.name === 'AbortError') {
-      throw new Error('City search timed out. Check your connection and try again.');
+      throw Object.assign(
+        new Error('City search timed out. Check your connection and try again.'),
+        { cause: err },
+      );
     }
-    throw new Error('Could not reach the location search service.');
+    throw Object.assign(new Error('Could not reach the location search service.'), {
+      cause: err,
+    });
   }
   clearTimeout(timer);
 

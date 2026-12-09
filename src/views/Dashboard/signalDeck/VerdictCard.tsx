@@ -22,6 +22,7 @@
  * @module views/Dashboard/signalDeck/VerdictCard
  */
 
+import type { JSX } from 'react';
 import { useChartColors } from '@/components/charts/useChartColors';
 import { InsightTrigger } from '@/components/insights';
 import type { InsightRequest } from '@/components/insights';

@@ -251,14 +251,7 @@ export function pickAqiScale(points: readonly AirQualityPoint[]): AqiScale {
  * a neutral-sky palette token (NOT a severity/clinical hue).
  */
 export type ConditionCategory =
-  | 'clear'
-  | 'partly'
-  | 'cloudy'
-  | 'fog'
-  | 'drizzle'
-  | 'rain'
-  | 'snow'
-  | 'storm';
+  'clear' | 'partly' | 'cloudy' | 'fog' | 'drizzle' | 'rain' | 'snow' | 'storm';
 
 /** Presentation for one condition category. */
 export interface ConditionSpec {

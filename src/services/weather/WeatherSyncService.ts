@@ -114,13 +114,7 @@ export interface WeatherSyncOptions {
 /** Observable state of an in-progress weather sync (import-progress shape). */
 export interface WeatherSyncProgress {
   readonly status:
-    | 'idle'
-    | 'scanning'
-    | 'fetching'
-    | 'storing'
-    | 'complete'
-    | 'error'
-    | 'cancelled';
+    'idle' | 'scanning' | 'fetching' | 'storing' | 'complete' | 'error' | 'cancelled';
   /** Current sub-stage description for user feedback. */
   readonly currentStage: string;
   /** Local date currently being fetched (`YYYY-MM-DD`), or ''. */
@@ -637,13 +631,11 @@ export class WeatherSyncService {
       recordsImported: stored,
       recordsSkipped: skipped,
       recordsErrored: errors.length,
-      errors: errors.map(
-        (e): StorageImportError => ({
-          fileName: e.date,
-          error: e.error,
-          timestamp: new Date().toISOString(),
-        }),
-      ),
+      errors: errors.map((e): StorageImportError => ({
+        fileName: e.date,
+        error: e.error,
+        timestamp: new Date().toISOString(),
+      })),
       durationSeconds: Math.round(((Date.now() - startTime) / 1000) * 100) / 100,
       fileHashes: [],
     };

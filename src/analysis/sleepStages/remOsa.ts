@@ -51,10 +51,7 @@ export const MIN_NREM_MINUTES = 15;
 
 /** Classification produced by {@link remOsaPattern}. */
 export type RemOsaClassification =
-  | 'rem-predominant'
-  | 'rem-related'
-  | 'not-rem-predominant'
-  | 'insufficient-data';
+  'rem-predominant' | 'rem-related' | 'not-rem-predominant' | 'insufficient-data';
 
 /** Result of {@link remOsaPattern}. */
 export interface RemOsaResult {

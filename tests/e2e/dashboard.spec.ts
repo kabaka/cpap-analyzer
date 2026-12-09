@@ -114,8 +114,7 @@ function makeAggregate(
     usageHours,
     maskOnTimeMinutes: usageHours * 60,
     complianceStatus: (usageHours >= 4 ? 'compliant' : 'non-compliant') as
-      | 'compliant'
-      | 'non-compliant',
+      'compliant' | 'non-compliant',
     configuredMinPressure: null,
     configuredMaxPressure: null,
     eprLevel: null,

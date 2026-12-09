@@ -397,7 +397,7 @@ export default function CompactSignalViewer({ sessionId, focusTime }: CompactSig
   function paintMinimap() {
     const canvas = minimapCanvasRef.current;
     if (!canvas) return;
-    let ctx: CanvasRenderingContext2D | null = null;
+    let ctx: CanvasRenderingContext2D | null;
     try {
       ctx = canvas.getContext('2d');
     } catch {

@@ -22,7 +22,7 @@
  * @module views/Dashboard/signalDeck/SignalDeck
  */
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, type JSX } from 'react';
 
 import { classifyAhiSeverity } from '@/analysis/clinical';
 import { Card } from '@/components/ui';

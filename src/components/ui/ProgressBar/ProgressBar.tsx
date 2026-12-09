@@ -23,7 +23,7 @@
  * @module components/ui/ProgressBar
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type JSX } from 'react';
 
 import styles from './ProgressBar.module.css';
 

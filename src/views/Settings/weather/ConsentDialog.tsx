@@ -20,7 +20,7 @@
  * @module views/Settings/weather/ConsentDialog
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type JSX } from 'react';
 import { Button, Dialog } from '@/components/ui';
 import styles from './WeatherIntegrationPanel.module.css';
 

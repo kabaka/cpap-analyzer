@@ -71,12 +71,11 @@ export function regularizedIncompleteBeta(x: number, a: number, b: number): numb
 
   const maxIter = 200;
   const eps = 1e-14;
-  let f = 1;
   let c = 1;
   let d = 1 - ((a + b) * x) / (a + 1);
   if (Math.abs(d) < eps) d = eps;
   d = 1 / d;
-  f = d;
+  let f = d;
 
   for (let m = 1; m <= maxIter; m++) {
     let numerator = (m * (b - m) * x) / ((a + 2 * m - 1) * (a + 2 * m));

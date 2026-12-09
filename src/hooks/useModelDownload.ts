@@ -34,13 +34,7 @@ import type { LLMProvider, ModelLoadProgress } from '@/services/llm/types';
 
 /** The download lifecycle state (spec §3.1). */
 export type ModelDownloadState =
-  | 'idle'
-  | 'starting'
-  | 'downloading'
-  | 'loading'
-  | 'done'
-  | 'error'
-  | 'cancelled';
+  'idle' | 'starting' | 'downloading' | 'loading' | 'done' | 'error' | 'cancelled';
 
 /** A provider that can prefetch — the hook only needs the optional `prefetch`. */
 export type DownloadProvider = Pick<LLMProvider, 'prefetch'>;

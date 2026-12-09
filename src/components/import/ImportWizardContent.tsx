@@ -28,7 +28,7 @@
  * @module components/import/ImportWizardContent
  */
 
-import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
+import { useState, useCallback, useRef, useEffect, useMemo, type JSX } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from 'zustand';
 
@@ -571,7 +571,7 @@ interface SourceSelectStepProps {
   onDragLeave: (e: React.DragEvent) => void;
   onBrowseCpap: () => void;
   onSelectGoogleHealth: () => void;
-  fileInputRef: React.RefObject<HTMLInputElement>;
+  fileInputRef: React.RefObject<HTMLInputElement | null>;
   onFileInput: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 

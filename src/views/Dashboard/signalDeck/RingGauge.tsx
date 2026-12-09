@@ -13,6 +13,8 @@
  * @module views/Dashboard/signalDeck/RingGauge
  */
 
+import type { JSX } from 'react';
+
 export interface RingGaugeProps {
   /** Composite score, 0–100. Clamped for the arc sweep. */
   readonly score: number;

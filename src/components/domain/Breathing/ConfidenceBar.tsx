@@ -9,7 +9,7 @@
  * @module components/domain/Breathing/ConfidenceBar
  */
 
-import { useMemo } from 'react';
+import { useMemo, type JSX } from 'react';
 
 import { confidenceTier, confidenceTierLabel } from '@/analysis/breathing';
 

@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, JSX } from 'react';
 
 /**
  * Inline-SVG icon set for the app chrome.

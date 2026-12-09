@@ -10,6 +10,7 @@
  * @module views/Dashboard/signalDeck/WearableLanes
  */
 
+import type { JSX } from 'react';
 import { useChartColors } from '@/components/charts/useChartColors';
 
 import Sparkline from './Sparkline';

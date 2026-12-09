@@ -2279,14 +2279,10 @@ export default defineConfig({
       includeAssets: ['fonts/*.woff2', 'icons/*.svg'],
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,svg}'],
-        runtimeCaching: [
-          /* see Section 9.3.2 */
-        ],
+        runtimeCaching: [/* see Section 9.3.2 */],
         cleanupOutdatedCaches: true,
       },
-      manifest: {
-        /* PWA manifest */
-      },
+      manifest: {/* PWA manifest */},
     }),
   ],
 });

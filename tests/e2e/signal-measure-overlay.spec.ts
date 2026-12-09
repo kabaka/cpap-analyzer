@@ -789,7 +789,7 @@ test.describe('Signal Viewer — Measure analysis modes', () => {
       await page.mouse.move(cx, cy);
       await page.keyboard.down('Alt');
       // Let the peek state settle; poll for chips rather than a fixed wait.
-      let shown = false;
+      let shown: boolean;
       try {
         await expect.poll(async () => chips.count(), { timeout: 2000 }).toBeGreaterThan(0);
         shown = true;

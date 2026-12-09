@@ -11,7 +11,7 @@
  * @module components/import/ImportSummary
  */
 
-import { useState, type ReactNode } from 'react';
+import { useState, type ReactNode, type JSX } from 'react';
 
 import { Badge, Icon } from '@/components/ui';
 import type { ImportJobProgress } from '@/services/import/types';

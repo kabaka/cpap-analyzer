@@ -36,11 +36,7 @@ import {
 
 /** Data types this worker can parse. The heavy intraday/segment parsers. */
 export type FitbitWorkerDataType =
-  | 'heart_rate_intraday'
-  | 'spo2_intraday'
-  | 'hrv_detail'
-  | 'snoring_daily'
-  | 'snoring_segments';
+  'heart_rate_intraday' | 'spo2_intraday' | 'hrv_detail' | 'snoring_daily' | 'snoring_segments';
 
 /** A single source file: its name plus its already-read bytes. */
 export interface FitbitWorkerFile {

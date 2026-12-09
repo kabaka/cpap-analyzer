@@ -16,7 +16,7 @@
  */
 
 import { Link } from 'react-router-dom';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type JSX } from 'react';
 
 import { Badge, Button, Select, Switch } from '@/components/ui';
 import { BoxPlot, type BoxPlotGroup } from '@/components/charts/d3';

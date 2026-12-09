@@ -22,6 +22,7 @@
  * @module components/ui/TrendIndicator
  */
 
+import type { JSX } from 'react';
 import styles from './TrendIndicator.module.css';
 
 /** Numeric trend direction. */

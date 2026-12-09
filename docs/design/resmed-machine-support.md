@@ -54,34 +54,36 @@ EDF (European Data Format) is a simple, robust format for time-series biomedical
 The EDF header is fixed at **256 bytes + (256 × number of signals) bytes**.
 
 **Fixed Header (256 bytes)**:
-| Offset | Length | Field | Notes |
-|--------|--------|-------|-------|
-| 0 | 8 | Version | `"0       "` (ASCII, space-padded) |
-| 8 | 80 | Local Patient Identification | ResMed uses: `"[serial] [model]"` |
-| 88 | 80 | Local Recording Identification | Firmware version, session ID |
-| 168 | 8 | Start Date | `"dd.mm.yy"` format |
-| 176 | 8 | Start Time | `"hh.mm.ss"` format (24-hour) |
-| 184 | 8 | Header Byte Count | ASCII integer, = 256 + (256 × ns) |
-| 192 | 44 | Reserved | `"EDF+C"` for continuous, `"EDF+D"` for discontinuous |
-| 236 | 8 | Number of Data Records | ASCII integer, `-1` if unknown |
-| 244 | 8 | Duration of Data Record | ASCII integer (seconds), typically 1–30 |
-| 252 | 4 | Number of Signals | ASCII integer |
+
+| Offset | Length | Field                          | Notes                                                 |
+| ------ | ------ | ------------------------------ | ----------------------------------------------------- |
+| 0      | 8      | Version                        | `"0       "` (ASCII, space-padded)                    |
+| 8      | 80     | Local Patient Identification   | ResMed uses: `"[serial] [model]"`                     |
+| 88     | 80     | Local Recording Identification | Firmware version, session ID                          |
+| 168    | 8      | Start Date                     | `"dd.mm.yy"` format                                   |
+| 176    | 8      | Start Time                     | `"hh.mm.ss"` format (24-hour)                         |
+| 184    | 8      | Header Byte Count              | ASCII integer, = 256 + (256 × ns)                     |
+| 192    | 44     | Reserved                       | `"EDF+C"` for continuous, `"EDF+D"` for discontinuous |
+| 236    | 8      | Number of Data Records         | ASCII integer, `-1` if unknown                        |
+| 244    | 8      | Duration of Data Record        | ASCII integer (seconds), typically 1–30               |
+| 252    | 4      | Number of Signals              | ASCII integer                                         |
 
 **Per-Signal Header (256 bytes per signal)**:
 
 Each field is repeated `ns` times (once per signal):
-| Length | Field | Example |
-|--------|-------|---------|
-| 16 | Label | `"Flow           "` |
-| 80 | Transducer Type | `"                "` (usually empty) |
-| 8 | Physical Dimension | `"L/min  "` |
-| 8 | Physical Minimum | `"-200   "` (ASCII number) |
-| 8 | Physical Maximum | `"200    "` |
-| 8 | Digital Minimum | `"-32768 "` (16-bit signed int min) |
-| 8 | Digital Maximum | `"32767  "` |
-| 80 | Prefiltering | `"HP:0.1Hz LP:30Hz"` (or empty) |
-| 8 | Number of Samples per Record | `"25     "` (for 25 Hz with 1s records) |
-| 32 | Reserved | (empty) |
+
+| Length | Field                        | Example                                 |
+| ------ | ---------------------------- | --------------------------------------- |
+| 16     | Label                        | `"Flow           "`                     |
+| 80     | Transducer Type              | `"                "` (usually empty)    |
+| 8      | Physical Dimension           | `"L/min  "`                             |
+| 8      | Physical Minimum             | `"-200   "` (ASCII number)              |
+| 8      | Physical Maximum             | `"200    "`                             |
+| 8      | Digital Minimum              | `"-32768 "` (16-bit signed int min)     |
+| 8      | Digital Maximum              | `"32767  "`                             |
+| 80     | Prefiltering                 | `"HP:0.1Hz LP:30Hz"` (or empty)         |
+| 8      | Number of Samples per Record | `"25     "` (for 25 Hz with 1s records) |
+| 32     | Reserved                     | (empty)                                 |
 
 #### 2.1.2 Data Records
 
@@ -234,14 +236,15 @@ Machine model is extracted from the **Local Patient Identification** field:
    - `"ASV"`: Adaptive Servo-Ventilation
 
 **Machine Capabilities**:
-| Capability | AirSense 10 CPAP | AirSense 10 AutoSet | AirSense 10 VPAP | AirCurve ASV |
-|-----------|------------------|---------------------|------------------|--------------|
-| `hasAutoCPAP` | ❌ | ✅ | ❌ | ❌ |
-| `hasBilevel` | ❌ | ❌ | ✅ | ✅ |
-| `hasIPAPChannel` | ❌ | ❌ | ✅ | ✅ |
-| `hasPressureSupport` | ❌ | ❌ | ✅ | ✅ |
-| `hasServoControl` | ❌ | ❌ | ❌ | ✅ |
-| `hasFlowLimitation` | ✅ | ✅ | ✅ | ✅ |
+
+| Capability           | AirSense 10 CPAP | AirSense 10 AutoSet | AirSense 10 VPAP | AirCurve ASV |
+| -------------------- | ---------------- | ------------------- | ---------------- | ------------ |
+| `hasAutoCPAP`        | ❌               | ✅                  | ❌               | ❌           |
+| `hasBilevel`         | ❌               | ❌                  | ✅               | ✅           |
+| `hasIPAPChannel`     | ❌               | ❌                  | ✅               | ✅           |
+| `hasPressureSupport` | ❌               | ❌                  | ✅               | ✅           |
+| `hasServoControl`    | ❌               | ❌                  | ❌               | ✅           |
+| `hasFlowLimitation`  | ✅               | ✅                  | ✅               | ✅           |
 
 ---
 
@@ -1014,12 +1017,13 @@ $$
 - **Hypopnea AHI**: Hypopnea events only
 
 **Severity Classification**:
+
 | AHI Range | Severity |
-|-----------|----------|
-| < 5 | Normal |
-| 5–14.9 | Mild |
-| 15–29.9 | Moderate |
-| ≥ 30 | Severe |
+| --------- | -------- |
+| < 5       | Normal   |
+| 5–14.9    | Mild     |
+| 15–29.9   | Moderate |
+| ≥ 30      | Severe   |
 
 **Implementation**:
 

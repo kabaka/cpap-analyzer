@@ -1386,13 +1386,11 @@ export class ImportService {
       sessionsErrored: Math.max(sessionsErrored, 0),
       sourceHash,
       durationSeconds: Math.round(durationSeconds * 100) / 100,
-      errors: errors.map(
-        (e): StorageImportError => ({
-          fileName: e.fileName,
-          error: e.error,
-          timestamp: now,
-        }),
-      ),
+      errors: errors.map((e): StorageImportError => ({
+        fileName: e.fileName,
+        error: e.error,
+        timestamp: now,
+      })),
     };
   }
 }
