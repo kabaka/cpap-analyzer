@@ -46,7 +46,7 @@ This project is developed entirely by a team of AI coding agents. See [AGENTS.md
 
 ### Prerequisites
 
-- Node.js 22+
+- Node.js 22.22.2+ (or 24.15+)
 - npm
 
 ### Setup
