@@ -7,6 +7,10 @@ and this project uses [Calendar Versioning](https://calver.org/) with the format
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [2026.12.2] — 2026-12-14
+
 ### Changed
 
 - Upgraded the Anthropic SDK used by the optional Claude narration backend from 0.105 to 1.14 (it now sends API version 2026-10-21). Requests still go straight from your browser to Anthropic with your own key, only when you have enabled that backend.
