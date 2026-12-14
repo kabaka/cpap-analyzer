@@ -7,7 +7,10 @@ and this project uses [Calendar Versioning](https://calver.org/) with the format
 
 ## [Unreleased]
 
-_Nothing yet._
+### Changed
+
+- Upgraded the Anthropic SDK used by the optional Claude narration backend from 0.105 to 1.14 (it now sends API version 2026-10-21). Requests still go straight from your browser to Anthropic with your own key, only when you have enabled that backend.
+- Upgraded TypeScript to 6, jsdom to 31, and other development dependencies to their current releases. No change in app behaviour.
 
 ## [2026.12.1] — 2026-12-09
 
