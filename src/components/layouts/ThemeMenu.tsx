@@ -76,10 +76,14 @@ export function ThemeMenu() {
                 <span className={styles.itemLabel}>
                   {THEME_LABEL[option]}
                   {option === 'system' && (
-                    <span className={styles.itemHint}>
-                      {' '}
-                      ({resolvedTheme === 'dark' ? 'Dark' : 'Light'})
-                    </span>
+                    <>
+                      {/* Keep the separating space outside the nested span:
+                          accessible-name computation trims each element's
+                          text, so a space inside it would be dropped. */}{' '}
+                      <span className={styles.itemHint}>
+                        ({resolvedTheme === 'dark' ? 'Dark' : 'Light'})
+                      </span>
+                    </>
                   )}
                 </span>
                 <DropdownMenuPrimitive.ItemIndicator className={styles.indicator} aria-hidden>
