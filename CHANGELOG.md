@@ -7,6 +7,10 @@ and this project uses [Calendar Versioning](https://calver.org/) with the format
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [2026.12.3] — 2026-12-21
+
 ### Fixed
 
 - The breathing episode catalog now shows its "not available in this browser" message when the browser has the Origin Private File System (OPFS) API but refuses to open it (for example, with site storage blocked). Before, it treated such browsers as supported and could finish with an empty result instead of explaining why.
