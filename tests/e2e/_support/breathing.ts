@@ -44,12 +44,23 @@ export const DB_NAME = 'cpap-analyzer';
  */
 export async function opfsSupported(page: Page): Promise<boolean> {
   await page.goto('/');
-  return page.evaluate(
-    () =>
-      typeof navigator !== 'undefined' &&
-      'storage' in navigator &&
-      typeof navigator.storage?.getDirectory === 'function',
-  );
+  return page.evaluate(async () => {
+    if (
+      typeof navigator === 'undefined' ||
+      !('storage' in navigator) ||
+      typeof navigator.storage?.getDirectory !== 'function'
+    ) {
+      return false;
+    }
+    // Newer headless WebKit builds expose `getDirectory` but reject it in
+    // Playwright's ephemeral contexts, so probe by calling it, not by its presence.
+    try {
+      await navigator.storage.getDirectory();
+      return true;
+    } catch {
+      return false;
+    }
+  });
 }
 
 /** A local-calendar date (YYYY-MM-DD) `n` days before today. */

@@ -189,6 +189,44 @@ describe('OPFSService', () => {
   });
 
   // -----------------------------------------------------------------------
+  // Feature detection: isUsable() probes getDirectory(), not just presence
+  // -----------------------------------------------------------------------
+
+  describe('isUsable()', () => {
+    it('returns false when navigator.storage.getDirectory is missing', async () => {
+      Object.defineProperty(navigator, 'storage', {
+        value: {},
+        configurable: true,
+        writable: true,
+      });
+
+      expect(OPFSService.isSupported()).toBe(false);
+      await expect(OPFSService.isUsable()).resolves.toBe(false);
+    });
+
+    it('returns false when getDirectory exists but rejects', async () => {
+      const getDirectory = vi.fn().mockRejectedValue(new DOMException('blocked', 'UnknownError'));
+      Object.defineProperty(navigator, 'storage', {
+        value: { getDirectory },
+        configurable: true,
+        writable: true,
+      });
+
+      // Presence-only detection would wrongly report this as supported.
+      expect(OPFSService.isSupported()).toBe(true);
+      await expect(OPFSService.isUsable()).resolves.toBe(false);
+      expect(getDirectory).toHaveBeenCalledTimes(1);
+    });
+
+    it('returns true when getDirectory resolves', async () => {
+      const { getDirectory } = installOPFS();
+
+      await expect(OPFSService.isUsable()).resolves.toBe(true);
+      expect(getDirectory).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  // -----------------------------------------------------------------------
   // Scenario 1 + 2: self-initializing deletion on a fresh instance
   // -----------------------------------------------------------------------
 

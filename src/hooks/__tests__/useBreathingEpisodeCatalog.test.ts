@@ -10,7 +10,9 @@
  *    pointing at the SAME stub, so cache hits/misses are deterministic;
  *  - the worker pool is replaced with a synchronous stub via
  *    `_setCatalogWorkerFactoryForTesting`;
- *  - OPFS is module-mocked so misses "compute" without real signal I/O.
+ *  - OPFS is module-mocked so misses "compute" without real signal I/O;
+ *    `isUsable()` delegates to the real implementation, driven by a stubbed
+ *    `navigator.storage.getDirectory` installed per test.
  *
  * No real workers, OPFS, or IndexedDB are involved; everything is deterministic.
  *
@@ -18,19 +20,32 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 
 // ── Module mocks ─────────────────────────────────────────────────
 
 const mockReadManifest = vi.fn();
 const mockReadChannel = vi.fn();
 const mockInitialize = vi.fn().mockResolvedValue(undefined);
+/**
+ * Two independent OPFS knobs, mirroring the two-stage gate in `start()`:
+ *  - `opfsSupported` drives the mocked SYNC `isSupported()` (API presence);
+ *  - `isUsable()` runs the REAL async probe, so it is driven by whatever
+ *    `navigator.storage.getDirectory` stub the test installed (`installStorage`).
+ */
 let opfsSupported = true;
 
-vi.mock('@/services/storage/OPFSService', () => {
+vi.mock('@/services/storage/OPFSService', async () => {
+  const actual = await vi.importActual<typeof import('@/services/storage/OPFSService')>(
+    '@/services/storage/OPFSService',
+  );
   class MockOPFSService {
     static isSupported(): boolean {
       return opfsSupported;
+    }
+    // Real probe: presence check + awaited getDirectory() against the stub.
+    static isUsable(): Promise<boolean> {
+      return actual.OPFSService.isUsable();
     }
     initialize = mockInitialize;
     readManifest = mockReadManifest;
@@ -176,16 +191,34 @@ const dateRange = { start: new Date('2026-01-01'), end: new Date('2026-01-31') }
 
 // ── Tests ────────────────────────────────────────────────────────
 
+/** Install a `navigator.storage` stub whose `getDirectory` is `getDirectory`. */
+function installStorage(getDirectory: (() => Promise<unknown>) | undefined): void {
+  Object.defineProperty(navigator, 'storage', {
+    value: getDirectory ? { getDirectory } : {},
+    configurable: true,
+    writable: true,
+  });
+}
+
 describe('useBreathingEpisodeCatalog', () => {
+  let originalStorageDescriptor: PropertyDescriptor | undefined;
+
   beforeEach(() => {
     vi.clearAllMocks();
     opfsSupported = true;
+    originalStorageDescriptor = Object.getOwnPropertyDescriptor(navigator, 'storage');
+    installStorage(() => Promise.resolve({}));
     mockReadManifest.mockResolvedValue(baseManifest);
     mockReadChannel.mockResolvedValue(new Float32Array([0, 1, 2, 3]));
     _clearCatalogCacheForTesting();
   });
 
   afterEach(() => {
+    if (originalStorageDescriptor) {
+      Object.defineProperty(navigator, 'storage', originalStorageDescriptor);
+    } else {
+      Reflect.deleteProperty(navigator, 'storage');
+    }
     _setCatalogWorkerFactoryForTesting(null);
     _setBreathingDbForTesting(null);
     _clearCatalogCacheForTesting();
@@ -267,6 +300,7 @@ describe('useBreathingEpisodeCatalog', () => {
 
   it('reports phase "error" and never computes when OPFS is unsupported', async () => {
     opfsSupported = false;
+    installStorage(undefined);
     const db = makeDb({ sessions: [makeSession('s1')] });
     wire(db);
     const pool = makePoolFactory(() => Promise.reject(new Error('nope')));
@@ -275,6 +309,23 @@ describe('useBreathingEpisodeCatalog', () => {
     const { result } = renderHook(() => useBreathingEpisodeCatalog({ dateRange }));
     await waitFor(() => expect(result.current.phase).toBe('error'));
     expect(result.current.error).toMatch(/OPFS/i);
+    expect(pool.submit).not.toHaveBeenCalled();
+  });
+
+  it('reports phase "error" when getDirectory exists but rejects', async () => {
+    // e.g. private modes / headless WebKit: the API is present, the call fails.
+    installStorage(() => Promise.reject(new DOMException('blocked', 'UnknownError')));
+    const db = makeDb({ sessions: [] });
+    wire(db);
+    const pool = makePoolFactory(() => Promise.reject(new Error('nope')));
+    _setCatalogWorkerFactoryForTesting(pool.factory);
+
+    const { result } = renderHook(() => useBreathingEpisodeCatalog({ dateRange }));
+    await waitFor(() => expect(result.current.phase).toBe('error'));
+    expect(result.current.error).toBe(
+      'OPFS is not supported in this browser; breathing detection unavailable.',
+    );
+    expect(result.current.loading).toBe(false);
     expect(pool.submit).not.toHaveBeenCalled();
   });
 
@@ -405,5 +456,149 @@ describe('useBreathingEpisodeCatalog', () => {
     expect(result.current.nightsComputed).toBe(75);
     expect(result.current.episodes).toHaveLength(75);
     expect(pool.submit).toHaveBeenCalledTimes(75);
+  });
+
+  // ── Abort guard after the async OPFS usability probe ───────────
+  //
+  // `start()` awaits `OPFSService.isUsable()` before enumerating sessions. A
+  // cancel / range change / unmount while that probe is pending must discard
+  // its result: no enumeration, no compute, no stale state.
+
+  describe('abort guard after the OPFS probe', () => {
+    interface Deferred {
+      resolve: () => void;
+      reject: (err: unknown) => void;
+    }
+
+    /** Install a getDirectory stub whose calls stay pending until settled. */
+    function installDeferredStorage(): Deferred[] {
+      const calls: Deferred[] = [];
+      installStorage(
+        () =>
+          new Promise<unknown>((resolve, reject) => {
+            calls.push({ resolve: () => resolve({}), reject });
+          }),
+      );
+      return calls;
+    }
+
+    /** Let any continuation of a settled probe run to completion inside act(). */
+    async function flush(): Promise<void> {
+      await act(async () => {
+        for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0));
+      });
+    }
+
+    it('cancel() during the probe, then resolve → stays cancelled, nothing runs', async () => {
+      const probes = installDeferredStorage();
+      const db = makeDb({ sessions: [makeSession('s1')] });
+      wire(db);
+      const pool = makePoolFactory(() =>
+        Promise.resolve({ episodes: [], recordHours: 8, sessionCriterionMet: false }),
+      );
+      _setCatalogWorkerFactoryForTesting(pool.factory);
+
+      const { result } = renderHook(() => useBreathingEpisodeCatalog({ dateRange }));
+      await waitFor(() => expect(probes).toHaveLength(1));
+      expect(result.current.phase).toBe('reading-cache');
+
+      act(() => result.current.cancel());
+      expect(result.current.phase).toBe('cancelled');
+
+      probes[0]!.resolve();
+      await flush();
+
+      expect(result.current.phase).toBe('cancelled');
+      expect(db.getSessionsByDateRange).not.toHaveBeenCalled();
+      expect(pool.submit).not.toHaveBeenCalled();
+    });
+
+    it('probe rejects after cancel() → stays cancelled, not error', async () => {
+      const probes = installDeferredStorage();
+      const db = makeDb({ sessions: [makeSession('s1')] });
+      wire(db);
+      const pool = makePoolFactory(() => Promise.reject(new Error('nope')));
+      _setCatalogWorkerFactoryForTesting(pool.factory);
+
+      const { result } = renderHook(() => useBreathingEpisodeCatalog({ dateRange }));
+      await waitFor(() => expect(probes).toHaveLength(1));
+
+      act(() => result.current.cancel());
+      probes[0]!.reject(new DOMException('blocked', 'UnknownError'));
+      await flush();
+
+      expect(result.current.phase).toBe('cancelled');
+      expect(result.current.error).toBeNull();
+      expect(db.getSessionsByDateRange).not.toHaveBeenCalled();
+      expect(pool.submit).not.toHaveBeenCalled();
+    });
+
+    it('range change during the probe, resolved in reverse order → only the new run', async () => {
+      const probes = installDeferredStorage();
+      const s1 = makeSession('s1');
+      const s2 = makeSession('s2');
+      const db = makeDb({
+        sessions: [],
+        cached: new Map([
+          [s1.id, makeStored(s1, 'old-range-ep')],
+          [s2.id, makeStored(s2, 'new-range-ep')],
+        ]),
+      });
+      // Range 1 (January) → s1; range 2 (February) → s2.
+      vi.mocked(db.getSessionsByDateRange).mockImplementation(async (start: string) =>
+        start.startsWith('2026-02') ? [s2] : [s1],
+      );
+      wire(db);
+      const pool = makePoolFactory(() => Promise.reject(new Error('should not compute')));
+      _setCatalogWorkerFactoryForTesting(pool.factory);
+
+      const rangeB = { start: new Date('2026-02-01'), end: new Date('2026-02-28') };
+      const { result, rerender } = renderHook(
+        ({ range }) => useBreathingEpisodeCatalog({ dateRange: range }),
+        { initialProps: { range: dateRange } },
+      );
+      await waitFor(() => expect(probes).toHaveLength(1));
+
+      rerender({ range: rangeB });
+      await waitFor(() => expect(probes).toHaveLength(2));
+
+      // Resolve the NEW run's probe first; it completes with range-B data.
+      probes[1]!.resolve();
+      await waitFor(() => expect(result.current.phase).toBe('complete'));
+      expect(result.current.episodes.map((e) => e.episode.id)).toEqual(['new-range-ep']);
+
+      // Now resolve the superseded probe; it must not touch state.
+      probes[0]!.resolve();
+      await flush();
+
+      expect(result.current.phase).toBe('complete');
+      expect(result.current.episodes.map((e) => e.episode.id)).toEqual(['new-range-ep']);
+      expect(db.getSessionsByDateRange).toHaveBeenCalledTimes(1);
+      expect(vi.mocked(db.getSessionsByDateRange).mock.calls[0]![0]).toMatch(/^2026-02/);
+      expect(pool.submit).not.toHaveBeenCalled();
+    });
+
+    it('unmount during the probe, then resolve → no compute and no warnings', async () => {
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const probes = installDeferredStorage();
+      const db = makeDb({ sessions: [makeSession('s1')] });
+      wire(db);
+      const pool = makePoolFactory(() =>
+        Promise.resolve({ episodes: [], recordHours: 8, sessionCriterionMet: false }),
+      );
+      _setCatalogWorkerFactoryForTesting(pool.factory);
+
+      const { unmount } = renderHook(() => useBreathingEpisodeCatalog({ dateRange }));
+      await waitFor(() => expect(probes).toHaveLength(1));
+
+      unmount();
+      probes[0]!.resolve();
+      await flush();
+
+      expect(db.getSessionsByDateRange).not.toHaveBeenCalled();
+      expect(pool.submit).not.toHaveBeenCalled();
+      expect(errorSpy).not.toHaveBeenCalled();
+      errorSpy.mockRestore();
+    });
   });
 });

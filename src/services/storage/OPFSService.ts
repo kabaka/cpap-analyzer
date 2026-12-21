@@ -227,6 +227,36 @@ export class OPFSService {
     );
   }
 
+  /**
+   * Check whether OPFS is actually usable, not merely present.
+   *
+   * {@link isSupported} only tests that `navigator.storage.getDirectory`
+   * exists. Some environments expose the method but reject the call (e.g.
+   * private/incognito modes, storage blocked by policy, or headless WebKit,
+   * which rejects with `UnknownError`). In those cases presence-only detection
+   * would let callers proceed and fail later in a less explicit way. This
+   * probes the API by awaiting `getDirectory()` once.
+   *
+   * The probe has no timeout: if `getDirectory()` never settles, neither does
+   * the returned promise. Callers that need a bounded wait must race it
+   * themselves (no known browser hangs here; rejections are the failure mode).
+   *
+   * The result is intentionally not cached: it is cheap, and availability can
+   * change (e.g. a user changes site storage permissions mid-session).
+   *
+   * @returns `true` if `getDirectory()` resolves; `false` if the API is absent
+   *   or the call rejects. Never throws.
+   */
+  static async isUsable(): Promise<boolean> {
+    if (!OPFSService.isSupported()) return false;
+    try {
+      await navigator.storage.getDirectory();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   // -----------------------------------------------------------------------
   // Lifecycle
   // -----------------------------------------------------------------------
