@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { opfsSupported } from './_support/breathing';
 
 /**
  * Region Statistics ("Measure") overlay — Signal Viewer E2E.
@@ -273,10 +274,9 @@ test.describe('Signal Viewer — Region Statistics (Measure) overlay', () => {
   // real page first (never probe on about:blank) and run it BEFORE any
   // seedOpfsSignals/gotoSignalViewer call.
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-    const hasOpfs = await page.evaluate(
-      () => typeof navigator?.storage?.getDirectory === 'function',
-    );
+    // Shared probe (navigates to '/' itself): calls getDirectory, since newer
+    // headless WebKit builds expose it but reject it in ephemeral contexts.
+    const hasOpfs = await opfsSupported(page);
     test.skip(
       !hasOpfs,
       'Browser has no OPFS (navigator.storage.getDirectory); signal data cannot be seeded — covered on Chromium/Firefox where OPFS is available',
@@ -535,10 +535,9 @@ test.describe('Signal Viewer — Measure analysis modes', () => {
   // Reuse the exact OPFS capability gate from the suite above (skip cleanly on
   // OPFS-less runners such as Linux WebKit; probe on a real page, never about:blank).
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-    const hasOpfs = await page.evaluate(
-      () => typeof navigator?.storage?.getDirectory === 'function',
-    );
+    // Shared probe (navigates to '/' itself): calls getDirectory, since newer
+    // headless WebKit builds expose it but reject it in ephemeral contexts.
+    const hasOpfs = await opfsSupported(page);
     test.skip(
       !hasOpfs,
       'Browser has no OPFS (navigator.storage.getDirectory); signal data cannot be seeded — covered on Chromium/Firefox where OPFS is available',

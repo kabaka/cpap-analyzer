@@ -7,7 +7,13 @@ and this project uses [Calendar Versioning](https://calver.org/) with the format
 
 ## [Unreleased]
 
-_Nothing yet._
+### Fixed
+
+- The breathing episode catalog now shows its "not available in this browser" message when the browser has the Origin Private File System (OPFS) API but refuses to open it (for example, with site storage blocked). Before, it treated such browsers as supported and could finish with an empty result instead of explaining why.
+
+### Changed
+
+- Upgraded the Anthropic SDK used by the optional Claude narration backend from 1.14 to 1.20, plus patch releases of the Radix UI libraries and development tooling (Playwright 1.66, Vite 8.4, jsdom 31.3, ESLint 10.17). No other change in app behaviour.
 
 ## [2026.12.2] — 2026-12-14
 

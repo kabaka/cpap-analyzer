@@ -177,6 +177,10 @@ interface RunState {
 // Hook
 // ---------------------------------------------------------------------------
 
+/** §8.2 error shown when OPFS is absent or present-but-unusable. */
+const OPFS_UNAVAILABLE_ERROR =
+  'OPFS is not supported in this browser; breathing detection unavailable.';
+
 const INITIAL: Omit<UseBreathingEpisodeCatalogResult, 'cancel' | 'resume'> = {
   episodes: [],
   phase: 'idle',
@@ -294,15 +298,14 @@ export function useBreathingEpisodeCatalog(
 
   /** Start a fresh run for the current range: enumerate → read cache → compute. */
   const start = useCallback(async (): Promise<void> => {
+    // API absent entirely: fail fast and synchronously (no reading-cache flash).
     if (!OPFSService.isSupported()) {
-      setState({
-        ...INITIAL,
-        phase: 'error',
-        error: 'OPFS is not supported in this browser; breathing detection unavailable.',
-      });
+      setState({ ...INITIAL, phase: 'error', error: OPFS_UNAVAILABLE_ERROR });
       return;
     }
 
+    // Register the run before the first await so a range change / unmount /
+    // cancel during the OPFS probe aborts it and no stale state is set.
     const run: RunState = {
       controller: new AbortController(),
       pending: [],
@@ -312,7 +315,21 @@ export function useBreathingEpisodeCatalog(
     };
     runRef.current = run;
 
+    // Enter the loading phase synchronously (as before the probe existed) so
+    // the view never sits in `idle` while usability is being checked.
     setState({ ...INITIAL, phase: 'reading-cache', loading: true });
+
+    // Presence of `getDirectory` is not enough: some browsers expose it but
+    // reject the call (private modes, headless WebKit). Probe actual usability.
+    // The guard below discards the result if the run was cancelled, superseded
+    // by a range change, or unmounted while the probe was pending.
+    const usable = await OPFSService.isUsable();
+    if (run.controller.signal.aborted) return;
+    if (!usable) {
+      teardown(run);
+      setState({ ...INITIAL, phase: 'error', error: OPFS_UNAVAILABLE_ERROR });
+      return;
+    }
 
     let db;
     let sessions: Session[];
@@ -369,7 +386,7 @@ export function useBreathingEpisodeCatalog(
 
     run.pending = misses;
     await runCompute(run);
-  }, [startStr, endStr, runCompute]);
+  }, [startStr, endStr, runCompute, teardown]);
 
   // Restart on range change / enable; cancel on unmount or dependency change.
   useEffect(() => {
