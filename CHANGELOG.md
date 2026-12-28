@@ -7,7 +7,17 @@ and this project uses [Calendar Versioning](https://calver.org/) with the format
 
 ## [Unreleased]
 
-_Nothing yet._
+### Fixed
+
+- The Event Explorer range sliders (duration, pressure, leak, SpO₂) now show both a minimum and a maximum handle. Before, only the minimum handle was drawn, so the maximum could not be reached directly with the keyboard. Home and End now move the focused handle.
+
+### Changed
+
+- Upgraded the Anthropic SDK used by the optional Claude narration backend from 1.20 to 1.23, plus minor and patch releases of the Radix UI, react-hook-form and React Router libraries and development tooling (Playwright 1.66.1, Vite 8.4.5, typescript-eslint 8.76). The Radix UI releases include small focus and accessibility fixes for popovers, selects and layers opened inside dialogs.
+
+### Security
+
+- Resolved a moderate `semver` advisory in build tooling (GHSA-rfgr-cjwv-66j6) by updating it from 6.3.1 to 6.3.2. Nothing that ships to the browser is affected.
 
 ## [2026.12.3] — 2026-12-21
 
