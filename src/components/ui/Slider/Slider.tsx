@@ -10,6 +10,8 @@ interface SliderProps {
   value?: number[];
   onValueChange?: (value: number[]) => void;
   disabled?: boolean;
+  /** Accessible name for each thumb, in the same order as `value`. */
+  thumbLabels?: readonly string[];
 }
 
 export function Slider({
@@ -20,8 +22,11 @@ export function Slider({
   value,
   onValueChange,
   disabled,
+  thumbLabels,
 }: SliderProps) {
   const id = useId();
+  // Radix needs one thumb per value: keyboard changes apply to the focused thumb.
+  const thumbCount = Math.max(value?.length ?? 1, 1);
 
   return (
     <div className={styles.wrapper}>
@@ -43,7 +48,13 @@ export function Slider({
         <SliderPrimitive.Track className={styles.track}>
           <SliderPrimitive.Range className={styles.range} />
         </SliderPrimitive.Track>
-        <SliderPrimitive.Thumb className={styles.thumb} />
+        {Array.from({ length: thumbCount }, (_, index) => (
+          <SliderPrimitive.Thumb
+            key={index}
+            className={styles.thumb}
+            aria-label={thumbLabels?.[index]}
+          />
+        ))}
       </SliderPrimitive.Root>
     </div>
   );

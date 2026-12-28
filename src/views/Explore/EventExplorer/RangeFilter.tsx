@@ -86,6 +86,7 @@ export function RangeFilter({
             step={step}
             value={[lo, hi]}
             onValueChange={handleSlider}
+            thumbLabels={[`${label} minimum slider`, `${label} maximum slider`]}
             disabled={disabled}
           />
           <div className={styles.inputs}>
