@@ -7,6 +7,10 @@ and this project uses [Calendar Versioning](https://calver.org/) with the format
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [2026.12.4] — 2026-12-28
+
 ### Fixed
 
 - The Event Explorer range sliders (duration, pressure, leak, SpO₂) now show both a minimum and a maximum handle. Before, only the minimum handle was drawn, so the maximum could not be reached directly with the keyboard. Home and End now move the focused handle.
